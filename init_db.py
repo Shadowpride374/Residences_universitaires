@@ -36,20 +36,14 @@ def remplir_studios(conn):
 
 
 def remplir_chambres(conn):
-
-    chambre = conn.execute("Select id from Studio order by id").fetchall()
+    studios = conn.execute("SELECT id FROM Studio ORDER BY id").fetchall()
     compteur = 1
-    for (studio_id,) in studio:
-        for numero in range(1, CHAMBRES_PAR_STUDIO + 1):
-            if compteur % 3 == 0:
-                capacite = 3
-            else:
-                capacite = 4
-
+    for (studio_id,) in studios:
+        for numero in range(1, NOMBRES_CHAMBRES_PAR_STUDIO + 1):
+            capacite = 3 if compteur % 3 == 0 else 4
             conn.execute(
                 "INSERT INTO Chambre (studio_id, numero, capacite, etat) VALUES (?, ?, ?, ?)",
-                (studio_id, numero, capacite, "Bon Etat")
-            )
+                (studio_id, numero, capacite, "Bon Etat"))
             compteur += 1
 
 
