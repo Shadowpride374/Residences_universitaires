@@ -37,7 +37,7 @@ def remplir_studios(conn):
 
 def remplir_chambres(conn):
 
-    chambre = conn.execute("Select id from studio order by id").fetchall()
+    chambre = conn.execute("Select id from Studio order by id").fetchall()
     compteur = 1
     for (studio_id,) in studio:
         for numero in range(1, CHAMBRES_PAR_STUDIO + 1):
