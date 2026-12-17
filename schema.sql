@@ -55,7 +55,7 @@ create table Affectation (
     check ((date_sortie is null) = (motif_fin is null))
 );
 
--- un résident ne peut avoir qu'une seule affectation active (sans date de sortie)
+-- un résident ne peut avoir qu'une seule affectation active
 create unique index idx_affectation_active on Affectation(resident_id) where date_sortie is null;
 
 create table Paiement (
