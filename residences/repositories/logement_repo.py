@@ -1,3 +1,4 @@
+from residences.config import CAPACITES_VALIDES
 from residences.erreurs import DonneeInvalideError
 from residences.models.logement import (
     Batiment, Studio, Chambre, Resident, Affectation, Paiement)
