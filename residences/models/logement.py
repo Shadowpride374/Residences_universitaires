@@ -49,6 +49,7 @@ class Resident:
     lieu_naissance: Optional[str] = None
     nationalite: Optional[str] = None
     annee_universitaire: Optional[str] = None
+    date_inscription : Optional[str] = None
     photo: Optional[str] = None
 
     @classmethod

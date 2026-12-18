@@ -30,12 +30,10 @@ def test_matricule_deja_pris(conn):
 
 
 def test_champ_facultatif(conn):
-    creer_resident(conn, "A2", "Nom", "Prenom", "F", "Info", "L1", "90",
-                   email="a@b.c")
-    resident = chercher_resident_par_matricule(conn, "A2")
-    assert resident.email == "a@b.c"
-    assert resident.photo is None
-
+  creer_resident(conn,"A2","Nom","Prenom","F","Info","L1","90",lieu_naissance= "Ville test")
+  resident= chercher_resident_par_matricule(conn,"A2")
+  assert resident.lieu_naissance=="Ville test"
+  assert resident.photo is None
 
 def test_chaine_de_sejour(conn):
     cadre = creer_cadre_minimal(conn)
