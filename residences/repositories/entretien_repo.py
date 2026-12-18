@@ -169,6 +169,41 @@ def lister_renvois_resident(conn, resident_id):
 
 #On ne peut pas annuler un renvoi ou le modifier 
 
+# ------------------------------------------------------------------------------------
+# REMBOURSEMENTS
+#Remboursement en cas de départ avant la date ou de manque de place pour relogement
+# -----------------------------------------------------------------------------------
+
+def creer_remboursement(conn, affectation_id, montant, date_remboursement,
+                        motif):
+    curseur = conn.execute(
+        "INSERT INTO Remboursement (affectation_id, montant, "
+        "date_remboursement, motif) VALUES (?, ?, ?, ?)",
+        (affectation_id, montant, date_remboursement, motif))
+    return curseur.lastrowid
+
+
+def lister_remboursements(conn, affectation_id):
+    lignes = conn.execute(
+        "SELECT * FROM Remboursement WHERE affectation_id = ? ORDER BY id",
+        (affectation_id,)).fetchall()
+    resultat = []
+    for ligne in lignes:
+        resultat.append(Remboursement.from_row(ligne))
+    return resultat
+
+
+def somme_remboursements(conn, date_debut=None, date_fin=None):
+    """Somme des remboursements (entre deux dates facultatives)."""
+    requete = "SELECT COALESCE(SUM(montant), 0) FROM Remboursement WHERE 1 = 1"
+    valeurs = []
+    if date_debut is not None:
+        requete = requete + " AND date_remboursement >= ?"
+        valeurs.append(date_debut)
+    if date_fin is not None:
+        requete = requete + " AND date_remboursement <= ?"
+        valeurs.append(date_fin)
+    return conn.execute(requete, valeurs).fetchone()[0]
 
 
 
