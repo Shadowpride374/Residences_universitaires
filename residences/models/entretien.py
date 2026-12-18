@@ -37,3 +37,32 @@ def from_row(cls,ligne) :
     return cls(**dict(ligne))
 
 
+@dataclass
+class Renvoi:
+    id: int
+    resident_id: int
+    affectation_id: int
+    inspection_id: Optional[int]  # None si le renvoi n'est pas lié à une inspection
+    date_renvoi: str
+    cause: str
+    description: Optional[str]
+    decide_par: str
+    origine: str
+
+@classmethod
+def from_row(cls,ligne) : 
+    return cls(**dict(ligne))
+
+
+@dataclass 
+class Remboursement : 
+      id: int
+    affectation_id: int
+    montant: int
+    date_remboursement: str
+    motif: str
+@classmethod 
+def from_row(cls,ligne) : 
+    return cls(**dict(ligne))
+    
+    
