@@ -99,6 +99,48 @@ def lister_interventions_en_retard(conn, date_ref):
 # ---------------------------------------------------------------
 
 
+def creer_inspection(conn, type_cible, cible_id, type_inspection,
+                     date_inspection, inspecteur, decision, cause,
+                     observations):
+    """Insère l'inspection et renvoie son id."""
+    bat, stu, cha = _colonnes_cible(type_cible, cible_id)
+    curseur = conn.execute(
+        "INSERT INTO Inspection (batiment_id, studio_id, chambre_id, type, "
+        "date_inspection, inspecteur, decision, cause, observations) "
+        "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
+        (bat, stu, cha, type_inspection, date_inspection, inspecteur,
+         decision, cause, observations))
+    return curseur.lastrowid
+
+
+def lier_residents_inspection(conn, inspection_id, liste_resident_ids):
+    """Remplit la table inspection_resident."""
+    for resident_id in liste_resident_ids:
+        conn.execute(
+            "INSERT INTO Inspection_resident (inspection_id, resident_id) "
+            "VALUES (?, ?)", (inspection_id, resident_id))
+
+def lire_inspection(conn, inspection_id):
+    ligne = conn.execute(
+        "SELECT * FROM Inspection WHERE id = ?", (inspection_id,)).fetchone()
+    if ligne is None:
+        return None
+    return Inspection.from_row(ligne)
+
+
+def derniere_inspection(conn, type_cible, cible_id):
+    """L'inspection la plus récente de la cible, ou None."""
+    colonne = _nom_colonne_cible(type_cible)
+    ligne = conn.execute(
+        "SELECT * FROM Inspection WHERE " + colonne + " = ? "
+        "ORDER BY date_inspection DESC, id DESC LIMIT 1",
+        (cible_id,)).fetchone()
+    if ligne is None:
+        return None
+    return Inspection.from_row(ligne)
+
+
+
 
 
 
