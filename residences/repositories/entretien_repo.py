@@ -3,11 +3,11 @@ from residences.models.entretien import (
     Intervention, Inspection, Renvoi, Remboursement)
 
  
- def _colonnes_cible(type_cible, cible_id):
+def _colonnes_cible(type_cible, cible_id):
 
 
     """ recupération des colonnes ciblées par les actions d'entretien"""
-       if type_cible == TypeCible.BATIMENT:
+    if type_cible == TypeCible.BATIMENT:
         return (cible_id, None, None)
     if type_cible == TypeCible.STUDIO:
         return (None, cible_id, None)
@@ -19,7 +19,7 @@ from residences.models.entretien import (
 def _nom_colonne_cible(type_cible):
 
     """recuperation des noms des colonnes ciblées"""
-     if type_cible == TypeCible.BATIMENT:
+    if type_cible == TypeCible.BATIMENT:
         return "batiment_id"
     if type_cible == TypeCible.STUDIO:
         return "studio_id"

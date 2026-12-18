@@ -56,7 +56,7 @@ def from_row(cls,ligne) :
 
 @dataclass 
 class Remboursement : 
-      id: int
+    id: int
     affectation_id: int
     montant: int
     date_remboursement: str
@@ -64,5 +64,4 @@ class Remboursement :
 @classmethod 
 def from_row(cls,ligne) : 
     return cls(**dict(ligne))
-    
     
