@@ -7,8 +7,8 @@ class Batiment:
     genre: str
     etat: str
  
-@classmethod
-def from_row(cls, ligne):
+    @classmethod
+    def from_row(cls, ligne):
         return cls(**dict(ligne))
 
 
@@ -18,8 +18,8 @@ class Studio:
     batiment_id: int
     numero: int
     etat: str
-@classmethod
-def from_row(cls, ligne):
+    @classmethod
+    def from_row(cls, ligne):
         return cls(**dict(ligne))
 
 @dataclass
@@ -30,8 +30,8 @@ class Chambre:
     capacite: int
     etat: str
   
-@classmethod
-def from_row(cls, ligne):
+    @classmethod
+    def from_row(cls, ligne):
         return cls(**dict(ligne))
     
 @dataclass
@@ -77,6 +77,6 @@ class Paiement:
     date_paiement: str
     nb_mois: int
     montant: int
-@classmethod
-def from_row(cls, ligne):
-    return cls(**dict(ligne))
+    @classmethod
+    def from_row(cls, ligne):
+        return cls(**dict(ligne))

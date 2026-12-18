@@ -148,7 +148,7 @@ def compter_occupants(conn, chambre_id):
 # RÉSIDENTS
 # ---------------------------------------------------------------
 COLONNES_FACULTATIVES = [
-    "date_naissance", "lieu_naissance", "nationalite", "annee_universitaire",
+    "date_naissance", "lieu_naissance", "nationalite", "annee_universitaire","date_inscription",
    "photo",
 ]
 

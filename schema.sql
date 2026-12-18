@@ -35,6 +35,9 @@ create table Resident (
     filiere text not null,
     niveau text not null,
     annee_universitaire text,
+    telephone text not null,
+   
+    date_inscription text,
   statut text not null default 'ACTIF' check (statut in ('ACTIF', 'ANCIEN', 'RENVOYE')),
     photo text
 );
