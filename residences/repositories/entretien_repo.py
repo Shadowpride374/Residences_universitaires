@@ -140,6 +140,36 @@ def derniere_inspection(conn, type_cible, cible_id):
     return Inspection.from_row(ligne)
 
 
+#----------------------------------------------
+#Renvoi
+#----------------------------------------------------
+
+
+def creer_renvoi(conn, resident_id, affectation_id, date_renvoi, cause,
+                 description, decide_par, origine, inspection_id=None):
+    curseur = conn.execute(
+        "INSERT INTO Renvoi (resident_id, affectation_id, inspection_id, "
+        "date_renvoi, cause, description, decide_par, origine) "
+        "VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+        (resident_id, affectation_id, inspection_id, date_renvoi, cause,
+         description, decide_par, origine))
+    return curseur.lastrowid
+
+
+
+def lister_renvois_resident(conn, resident_id):
+    lignes = conn.execute(
+        "SELECT * FROM Renvoi WHERE resident_id = ? ORDER BY id",
+        (resident_id,)).fetchall()
+    resultat = []
+    for ligne in lignes:
+        resultat.append(Renvoi.from_row(ligne))
+    return resultat
+
+
+#On ne peut pas annuler un renvoi ou le modifier 
+
+
 
 
 
