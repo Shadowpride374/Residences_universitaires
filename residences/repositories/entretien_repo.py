@@ -37,8 +37,69 @@ def cible_de_intervention(intervention):
         return (TypeCible.STUDIO, intervention.studio_id)
     return (TypeCible.CHAMBRE, intervention.chambre_id)
 
+#-----------------------------------------------------#
+#Intervention
+#-------------------------------------------------------#
 
-     
+def creer_intervention(conn, type_cible, cible_id, type_intervention,description, date_debut, date_fin_prevue=None):
+    """Insert une intervention ouverte dans la base"""
+    bat, stu, cha = _colonnes_cible(type_cible, cible_id)
+    curseur = conn.execute(
+        "INSERT INTO Intervention (batiment_id, studio_id, chambre_id, type, "
+        "description, date_debut, date_fin_prevue) VALUES (?, ?, ?, ?, ?, ?, ?)",
+        (bat, stu, cha, type_intervention, description, date_debut,
+         date_fin_prevue))
+    return curseur.lastrowid
+
+def lire_intervention(conn, intervention_id):
+    ligne = conn.execute(
+        "SELECT * FROM Intervention WHERE id = ?", (intervention_id,)).fetchone()
+    if ligne is None:
+        return None
+    return Intervention.from_row(ligne)
+
+def terminer_intervention(conn, intervention_id, date_fin_reelle):
+    """mettre fin à une intervention en mettant le statut à TERMINEE"""
+    conn.execute(
+        "UPDATE Intervention SET statut = 'TERMINEE', date_fin_reelle = ? "
+        "WHERE id = ?", (date_fin_reelle, intervention_id))
+
+
+def lister_interventions_ouvertes(conn, type_cible=None, cible_id=None):
+    """Toutes les interventions ouvertes, ou celles d'une seule cible."""
+    if type_cible is None:
+        lignes = conn.execute(
+            "SELECT * FROM Intervention WHERE statut = 'OUVERTE' ORDER BY id"
+        ).fetchall()
+    else:
+        colonne = _nom_colonne_cible(type_cible)
+        lignes = conn.execute(
+            "SELECT * FROM Intervention WHERE statut = 'OUVERTE' AND "
+            + colonne + " = ? ORDER BY id", (cible_id,)).fetchall()
+    resultat = []
+    for ligne in lignes:
+        resultat.append(Intervention.from_row(ligne))
+    return resultat
+
+
+def lister_interventions_en_retard(conn, date_ref):
+    """Interventions ouvertes dont la fin prévue est avant date_ref."""
+    lignes = conn.execute(
+        "SELECT * FROM Intervention WHERE statut = 'OUVERTE' "
+        "AND date_fin_prevue IS NOT NULL AND date_fin_prevue < ? ORDER BY id",
+        (date_ref,)).fetchall()
+    resultat = []
+    for ligne in lignes:
+        resultat.append(Intervention.from_row(ligne))
+    return resultat
+
+
+# ---------------------------------------------------------------
+# INSPECTIONS
+# ---------------------------------------------------------------
+
+
+
 
 
 
