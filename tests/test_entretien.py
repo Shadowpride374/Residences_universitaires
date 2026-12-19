@@ -29,3 +29,13 @@ def test_deux_interventions_en_cloturer_une_laisse_la_maintenance(conn):
     assert etat_propre(conn, TypeCible.STUDIO, cadre["studio_g1"]) == Etat.EN_MAINTENANCE
     cloturer_intervention(conn, deuxieme, "2026-12-04")
     assert etat_propre(conn, TypeCible.STUDIO, cadre["studio_g1"]) == Etat.BON_ETAT
+
+
+def test_cloturer_ne_touche_pas_une_cible_hors_service(conn):
+    cadre = creer_cadre_minimal(conn)
+    interv = ouvrir_intervention(conn, TypeCible.CHAMBRE, cadre["chambre_g3"],
+                                 "PLOMBERIE", "Fuite", "2026-12-01")
+    from residences.services.etat import changer_etat
+    changer_etat(conn, TypeCible.CHAMBRE, cadre["chambre_g3"], Etat.HORS_SERVICE)
+    cloturer_intervention(conn, interv, "2026-12-05")
+    assert etat_propre(conn, TypeCible.CHAMBRE, cadre["chambre_g3"]) == Etat.HORS_SERVICE
