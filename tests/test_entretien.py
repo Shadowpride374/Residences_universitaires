@@ -39,3 +39,24 @@ def test_cloturer_ne_touche_pas_une_cible_hors_service(conn):
     changer_etat(conn, TypeCible.CHAMBRE, cadre["chambre_g3"], Etat.HORS_SERVICE)
     cloturer_intervention(conn, interv, "2026-12-05")
     assert etat_propre(conn, TypeCible.CHAMBRE, cadre["chambre_g3"]) == Etat.HORS_SERVICE
+
+
+def test_interventions_en_retard(conn):
+    cadre = creer_cadre_minimal(conn)
+    ouvrir_intervention(conn, TypeCible.CHAMBRE, cadre["chambre_g3"],
+                        "PLOMBERIE", "Fuite", "2026-12-01", "2026-12-10")
+    assert len(interventions_en_retard(conn, "2026-12-05")) == 0
+    assert len(interventions_en_retard(conn, "2026-12-11")) == 1
+
+
+def test_dates_incoherentes_refusees(conn):
+    import pytest
+    from residences.erreurs import DonneeInvalideError
+    cadre = creer_cadre_minimal(conn)
+    with pytest.raises(DonneeInvalideError):
+        ouvrir_intervention(conn, TypeCible.CHAMBRE, cadre["chambre_g3"],
+                            "PLOMBERIE", "Fuite", "2026-12-10", "2026-12-01")
+    interv = ouvrir_intervention(conn, TypeCible.CHAMBRE, cadre["chambre_g3"],
+                                 "PLOMBERIE", "Fuite", "2026-12-10")
+    with pytest.raises(DonneeInvalideError):
+        cloturer_intervention(conn, interv, "2026-12-01")
