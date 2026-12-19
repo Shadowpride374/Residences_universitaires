@@ -17,3 +17,15 @@ def test_cloturer_remet_en_bon_etat(conn):
                                  "PLOMBERIE", "Fuite", "2026-12-01")
     cloturer_intervention(conn, interv, "2026-12-05")
     assert etat_propre(conn, TypeCible.CHAMBRE, cadre["chambre_g3"]) == Etat.BON_ETAT
+
+
+def test_deux_interventions_en_cloturer_une_laisse_la_maintenance(conn):
+    cadre = creer_cadre_minimal(conn)
+    premiere = ouvrir_intervention(conn, TypeCible.STUDIO, cadre["studio_g1"],
+                                   "ELECTRICITE", "Prise", "2026-12-01")
+    deuxieme = ouvrir_intervention(conn, TypeCible.STUDIO, cadre["studio_g1"],
+                                   "PEINTURE", "Murs", "2026-12-01")
+    cloturer_intervention(conn, premiere, "2026-12-03")
+    assert etat_propre(conn, TypeCible.STUDIO, cadre["studio_g1"]) == Etat.EN_MAINTENANCE
+    cloturer_intervention(conn, deuxieme, "2026-12-04")
+    assert etat_propre(conn, TypeCible.STUDIO, cadre["studio_g1"]) == Etat.BON_ETAT
