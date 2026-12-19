@@ -40,7 +40,7 @@ def chambres_de_cible(conn, type_cible, cible_id):
     une chambre, les 2 d'un studio, ou toutes celles d'un bâtiment."""
     if type_cible == TypeCible.CHAMBRE:
         return [cible_id]
-       ids = []
+    ids = []
     if type_cible == TypeCible.STUDIO:
         for chambre in lister_chambres_studio(conn, cible_id):
             ids.append(chambre.id)
