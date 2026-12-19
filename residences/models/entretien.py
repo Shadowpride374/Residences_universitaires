@@ -15,9 +15,9 @@ class Inspection:
     cause: Optional[str]          # None si la décision est GARDER_OUVERTE
     observations: Optional[str]
 
-@classmethod
-def from_row(cls,ligne):
-    return cls(**dict(ligne))
+    @classmethod
+    def from_row(cls,ligne):
+        return cls(**dict(ligne))
 
 
 @dataclass
@@ -32,10 +32,10 @@ class Intervention:
     date_fin_prevue: Optional[str]
     date_fin_reelle: Optional[str]
     statut: str
-@classmethod
-def from_row(cls,ligne) : 
-    return cls(**dict(ligne))
-
+   
+    @classmethod
+    def from_row(cls, ligne):
+        return cls(**dict(ligne))
 
 @dataclass
 class Renvoi:
@@ -49,9 +49,9 @@ class Renvoi:
     decide_par: str
     origine: str
 
-@classmethod
-def from_row(cls,ligne) : 
-    return cls(**dict(ligne))
+    @classmethod
+    def from_row(cls,ligne) : 
+        return cls(**dict(ligne))
 
 
 @dataclass 
@@ -61,7 +61,7 @@ class Remboursement :
     montant: int
     date_remboursement: str
     motif: str
-@classmethod 
-def from_row(cls,ligne) : 
-    return cls(**dict(ligne))
-    
+    @classmethod 
+    def from_row(cls,ligne) : 
+        return cls(**dict(ligne))
+        
