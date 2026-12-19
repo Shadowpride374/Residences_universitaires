@@ -11,3 +11,9 @@ def test_ouvrir_met_en_maintenance(conn):
     assert etat_propre(conn, TypeCible.CHAMBRE, cadre["chambre_g3"]) == Etat.EN_MAINTENANCE
 
 
+def test_cloturer_remet_en_bon_etat(conn):
+    cadre = creer_cadre_minimal(conn)
+    interv = ouvrir_intervention(conn, TypeCible.CHAMBRE, cadre["chambre_g3"],
+                                 "PLOMBERIE", "Fuite", "2026-12-01")
+    cloturer_intervention(conn, interv, "2026-12-05")
+    assert etat_propre(conn, TypeCible.CHAMBRE, cadre["chambre_g3"]) == Etat.BON_ETAT
