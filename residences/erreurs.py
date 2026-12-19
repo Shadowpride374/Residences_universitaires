@@ -1,14 +1,41 @@
+
 class ErreurMetier(Exception):
-    """Classe mère de toutes les erreurs de règles de gestion."""
+    """Classe mere de toutes les erreurs de regles de gestion."""
+
+
+# --- Erreurs de logement (version GitHub) ---
+
+
 class GenreIncompatibleError(ErreurMetier):
-    """Le sexe du résident ne correspond pas au genre du bâtiment."""
+    """Le sexe du resident ne correspond pas au genre du batiment."""
+
+
 class LogementIndisponibleError(ErreurMetier):
-    """La chambre, son studio ou son bâtiment n'est pas en BON_ETAT."""
+    """La chambre, son studio ou son batiment n'est pas en BON_ETAT."""
+
+
 class CapaciteDepasseeError(ErreurMetier):
-    """La chambre a déjà autant d'occupants que sa capacité."""
+    """La chambre a deja autant d'occupants que sa capacite."""
+
+
 class PaiementInsuffisantError(ErreurMetier):
-    """Moins de mois payés que le minimum (3 à l'entrée, 1 ensuite)."""
+    """Moins de mois payes que le minimum (3 a l'entree, 1 ensuite)."""
+
+
 class ResidentDejaLogeError(ErreurMetier):
-    """Le résident a déjà une affectation active."""
+    """Le resident a deja une affectation active."""
+
+
 class DonneeInvalideError(ErreurMetier):
-    """Valeur interdite (capacité 5, sexe inconnu, cause absente...)."""
+    """Valeur interdite (capacite 5, sexe inconnu, cause absente...)."""
+
+
+# --- Erreurs de saisie et de recherche (service paiement) ---
+
+
+class ErreurValidation(ErreurMetier):
+    """Une donnee saisie est invalide (vide, mauvais format...)."""
+
+
+class ErreurIntrouvable(ErreurMetier):
+    """Un element demande n'existe pas (resident, chambre...)."""
