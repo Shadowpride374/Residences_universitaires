@@ -19,9 +19,9 @@ def verifier_genre(resident, batiment):
         )
 
 
-def verifier_chambre_utilisable(chambre, studio, batiment):
+def verifier_chambre_utilisable(conn, chambre_id):
     """Refuse si la chambre, son studio ou son batiment n'est pas en bon etat."""
-    if not chambre_est_utilisable(chambre, studio, batiment):
+    if not chambre_est_utilisable(conn, chambre_id):
         raise ErreurMetier(
             "Cette chambre n'est pas utilisable (chambre, studio ou batiment hors etat)."
         )
