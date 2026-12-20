@@ -35,6 +35,7 @@ def chambre_est_utilisable(conn, chambre_id):
     return etat_effectif_chambre(conn, chambre_id) == Etat.BON_ETAT
 
 
+
 def chambres_de_cible(conn, type_cible, cible_id):
     """Liste des ids de chambres concernées par la cible :
     une chambre, les 2 d'un studio, ou toutes celles d'un bâtiment."""
