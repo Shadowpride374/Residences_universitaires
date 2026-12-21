@@ -52,14 +52,11 @@ def chambres_disponibles(conn, genre):
     return resultat
 
 
+
 def inscrire_et_affecter(conn, donnees, chambre_id, date_entree, nb_mois):
     """Inscrit un resident, l'affecte a une chambre et enregistre son 1er paiement.
 
-    donnees : dictionnaire avec matricule, nom, prenom, sexe, filiere,
-    niveau, telephone.
-    Toutes les regles sont verifiees AVANT la premiere ecriture : si l'une
-    echoue, une erreur est levee et rien n'est enregistre.
-    Renvoie l'id de l'affectation.
+    Les regles sont verifiees avant toute ecriture. Renvoie l'id de l'affectation.
     """
     chambre = logement_repo.lire_chambre(conn, chambre_id)
     if chambre is None:
