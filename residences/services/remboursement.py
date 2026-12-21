@@ -7,7 +7,7 @@ from residences.services.paiement import date_debut_sejour
 
 def mois_restants(conn, affectation_id, date_depart):
     """Calcul des mois restant à rembourser, seul les mois entiers doivent être rembourser"""
-      total = total_mois_payes(conn, affectation_id)
+    total = total_mois_payes(conn, affectation_id)
     if total == 0:
         return 0
 
@@ -16,7 +16,7 @@ def mois_restants(conn, affectation_id, date_depart):
 
     nombre = 0
     for numero_periode in range(total): 
-            fin_precedente = fin_de_couverture(debut, numero_periode)
+        fin_precedente = fin_de_couverture(debut, numero_periode)
         debut_periode = fin_precedente + timedelta(days=1)
         if debut_periode > depart:
             nombre = nombre + 1

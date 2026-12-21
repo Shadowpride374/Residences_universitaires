@@ -32,7 +32,7 @@ def trouver_chambre_relogement(conn, resident_id, chambres_exclues):
 def reloger_resident(conn, resident_id, date, chambres_exclues):
     """2 affectations actives pour un même resident est impossible,  donc on
     finit la ^remière avant la 2e, si aucun relogement n'est possible, la fonction retourne  REMBOURSE sinon RELOGE"""
-     ancienne = lire_affectation_active(conn, resident_id)
+    ancienne = lire_affectation_active(conn, resident_id)
     nouvelle_chambre = trouver_chambre_relogement(
         conn, resident_id, chambres_exclues)
 
@@ -56,7 +56,7 @@ def reloger_resident(conn, resident_id, date, chambres_exclues):
     modifier_statut_resident(conn, resident_id, StatutResident.ANCIEN)
     return "REMBOURSE"
 
-    def traiter_fermeture(conn, type_cible, cible_id, date):
+def traiter_fermeture(conn, type_cible, cible_id, date):
     """Pour chaque résident concerné, on appelle reloger_resident.
     La fonction renvoie une liste de (resident_id, "RELOGE" ou "REMBOURSE")."""
     exclues = chambres_de_cible(conn, type_cible, cible_id)
@@ -68,7 +68,7 @@ def reloger_resident(conn, resident_id, date, chambres_exclues):
         bilan.append((resident_id, resultat))
     return bilan
 
-    
+
 
 
 

@@ -1,8 +1,5 @@
 
 """Regles d'argent : nombre de mois, couverture, impayes.
-
-Les fonctions ne font pas de SQL : on leur donne des donnees deja lues.
-Les dates sont toujours du texte "AAAA-MM-JJ".
 """
 
 from datetime import date
