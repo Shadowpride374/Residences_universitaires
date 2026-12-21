@@ -1,4 +1,3 @@
-# residences/enums.py
 from enum import Enum
 
 from residences.erreurs import DonneeInvalideError
