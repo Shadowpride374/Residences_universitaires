@@ -1,3 +1,4 @@
+from datetime import date, timedelta
 from residences.config import PRIX_MENSUEL
 from residences.dates import en_date, fin_de_couverture
 from residences.repositories.logement_repo import total_mois_payes
