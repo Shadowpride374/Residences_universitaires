@@ -91,4 +91,17 @@ def enregistrer_inspection(conn, type_cible, cible_id, type_inspection, date,
 
     return bilan
 
-
+def chambres_a_inspecter(conn, date_ref, jours=JOURS_ENTRE_INSPECTIONS):
+    """ids des chambres jamais inspectées, ou dont la dernière inspection
+    date  (on regarde les inspections de la chambre)."""
+    resultat = []
+    for chambre in lister_toutes_les_chambres(conn):
+        derniere = derniere_inspection(conn, TypeCible.CHAMBRE, chambre.id)
+        if derniere is None:
+            resultat.append(chambre.id)
+        else:
+            ecart = jours_entre(en_date(derniere.date_inspection),
+                                en_date(date_ref))
+            if ecart > jours:
+                resultat.append(chambre.id)
+    return resultat

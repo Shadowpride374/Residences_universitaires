@@ -16,18 +16,12 @@ def en_texte(d):
 
 
 def aujourdhui():
-    """Date du jour (une seule fonction : pratique pour les tests)."""
+    """Date du jour """
     return date.today()
 
 
 def fin_de_couverture(date_debut, nb_mois):
-    """Avance de nb_mois mois, puis retire 1 jour.
-
-    2026-10-01 + 3 mois -> 2026-12-31
-    2026-10-15 + 3 mois -> 2027-01-14
-    Gère les mois courts : si le jour n'existe pas dans le mois d'arrivée
-    (ex. 31 janvier + 1 mois), on prend le dernier jour de ce mois.
-    """
+    """Avance de nb_mois mois, puis retire 1 jour"""
     total = date_debut.month - 1 + nb_mois
     annee = date_debut.year + total // 12
     mois = total % 12 + 1
@@ -37,5 +31,5 @@ def fin_de_couverture(date_debut, nb_mois):
 
 
 def jours_entre(d1, d2):
-    """Nombre de jours entre deux dates (d2 - d1)."""
+    """Nombre de jours entre deux dates """
     return (d2 - d1).days
