@@ -1,0 +1,155 @@
+# residences/interface/menu_logement.py
+from residences.dates import aujourdhui, en_texte
+from residences.enums import genre_pour_sexe
+from residences.erreurs import ErreurMetier
+from residences.interface.saisie import (
+    saisir_texte, saisir_entier, saisir_date, choisir_dans_liste)
+from residences.repositories.logement_repo import (
+    lister_batiments, lister_chambres_batiment, lire_studio,
+    chercher_resident_par_matricule, lire_affectation_active, compter_occupants)
+from residences.services.affectation import (
+    chambres_disponibles, inscrire_et_affecter, terminer_sejour)
+from residences.services.paiement import (
+    enregistrer_paiement, date_paye_jusqu_au)
+from residences.services.statistiques import stats_par_batiment, stats_par_genre
+
+
+def afficher_menu_logement(conn):
+    """Boucle du menu logement."""
+    while True:
+        print()
+        print("=== LOGEMENT ET ARGENT ===")
+        print("1) Inscrire un résident et l'affecter à une chambre")
+        print("2) Enregistrer un paiement")
+        print("3) Fin de séjour d'un résident")
+        print("4) Statistiques d'occupation")
+        print("0) Retour")
+        choix = saisir_entier("Votre choix", 0, 4)
+        if choix == 0:
+            return
+        elif choix == 1:
+            ecran_inscrire_et_affecter(conn)
+        elif choix == 2:
+            ecran_paiement(conn)
+        elif choix == 3:
+            ecran_fin_sejour(conn)
+        elif choix == 4:
+            ecran_statistiques(conn)
+
+
+def ecran_inscrire_et_affecter(conn):
+    print("--- Nouvelle inscription ---")
+    donnees = {}
+    donnees["matricule"] = saisir_texte("Matricule")
+    donnees["nom"] = saisir_texte("Nom")
+    donnees["prenom"] = saisir_texte("Prénom")
+
+    position = choisir_dans_liste("Sexe", ["Masculin", "Féminin"])
+    if position == 0:
+        donnees["sexe"] = "M"
+    else:
+        donnees["sexe"] = "F"
+
+    donnees["filiere"] = saisir_texte("Filière")
+    donnees["niveau"] = saisir_texte("Niveau (L1, L2, L3, M1, M2)")
+    donnees["telephone"] = saisir_texte("Téléphone")
+    email = saisir_texte("E-mail (facultatif)", obligatoire=False)
+    if email != "":
+        donnees["email"] = email
+
+    # On propose seulement les bâtiments du bon genre.
+    genre = genre_pour_sexe(donnees["sexe"])
+    batiments = []
+    for batiment in lister_batiments(conn):
+        if batiment.genre == genre:
+            batiments.append(batiment)
+    if len(batiments) == 0:
+        print("Aucun bâtiment pour ce genre.")
+        return
+    noms = []
+    for batiment in batiments:
+        noms.append("Bâtiment " + batiment.nom)
+    position = choisir_dans_liste("Choisissez le bâtiment", noms)
+    batiment = batiments[position]
+
+    # Chambres libres de ce bâtiment
+    libres = chambres_disponibles(conn, genre)
+    chambres = []
+    textes = []
+    for chambre in lister_chambres_batiment(conn, batiment.id):
+        if chambre.id in libres:
+            studio = lire_studio(conn, chambre.studio_id)
+            places = chambre.capacite - compter_occupants(conn, chambre.id)
+            chambres.append(chambre)
+            textes.append("Studio " + str(studio.numero) + " - chambre "
+                          + str(chambre.numero) + " (" + str(places)
+                          + " place(s) libre(s))")
+    if len(chambres) == 0:
+        print("Aucune chambre libre dans ce bâtiment.")
+        return
+    position = choisir_dans_liste("Choisissez la chambre", textes)
+    chambre = chambres[position]
+
+    nb_mois = saisir_entier("Nombre de mois payés (minimum 3)", 1)
+    date_entree = saisir_date("Date d'entrée", en_texte(aujourdhui()))
+
+    try:
+        with conn:
+            affectation_id = inscrire_et_affecter(
+                conn, donnees, chambre.id, date_entree, nb_mois)
+        print("Inscription réussie (affectation n°" + str(affectation_id) + ").")
+        print("Payé jusqu'au :", date_paye_jusqu_au(conn, affectation_id))
+    except ErreurMetier as erreur:
+        print("REFUSÉ :", erreur)
+
+
+def ecran_paiement(conn):
+    print("--- Paiement ---")
+    matricule = saisir_texte("Matricule du résident")
+    resident = chercher_resident_par_matricule(conn, matricule)
+    if resident is None:
+        print("Résident introuvable.")
+        return
+    affectation = lire_affectation_active(conn, resident.id)
+    if affectation is None:
+        print("Ce résident n'a pas de chambre active.")
+        return
+    nb_mois = saisir_entier("Nombre de mois à payer", 1)
+    date_paiement = saisir_date("Date du paiement", en_texte(aujourdhui()))
+    try:
+        with conn:
+            enregistrer_paiement(conn, affectation.id, nb_mois, date_paiement)
+        print("Paiement enregistré. Payé jusqu'au :",
+              date_paye_jusqu_au(conn, affectation.id))
+    except ErreurMetier as erreur:
+        print("REFUSÉ :", erreur)
+
+
+def ecran_fin_sejour(conn):
+    print("--- Fin de séjour ---")
+    matricule = saisir_texte("Matricule du résident")
+    resident = chercher_resident_par_matricule(conn, matricule)
+    if resident is None:
+        print("Résident introuvable.")
+        return
+    date_sortie = saisir_date("Date de sortie", en_texte(aujourdhui()))
+    try:
+        with conn:
+            terminer_sejour(conn, resident.id, date_sortie)
+        print("Séjour terminé.")
+    except ErreurMetier as erreur:
+        print("REFUSÉ :", erreur)
+
+
+def ecran_statistiques(conn):
+    print("--- Statistiques d'occupation ---")
+    for bat in stats_par_batiment(conn):
+        s = bat["situation"]
+        print("Bâtiment", bat["nom"], "(" + bat["genre"] + ") :",
+              s["occupees"], "occupées /", s["total"], "places -",
+              s["libres"], "libres - taux", bat["taux"], "%")
+    print()
+    genres = stats_par_genre(conn)
+    for genre in genres:
+        print(genre, ": taux", genres[genre]["taux"], "%,",
+              genres[genre]["situation"]["libres"], "places libres")
