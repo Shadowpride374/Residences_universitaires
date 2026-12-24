@@ -53,9 +53,8 @@ def ecran_inscrire_et_affecter(conn):
     donnees["filiere"] = saisir_texte("Filière")
     donnees["niveau"] = saisir_texte("Niveau (L1, L2, L3, M1, M2)")
     donnees["telephone"] = saisir_texte("Téléphone")
-    email = saisir_texte("E-mail (facultatif)", obligatoire=False)
-    if email != "":
-        donnees["email"] = email
+    
+   
 
     # On propose seulement les bâtiments du bon genre.
     genre = genre_pour_sexe(donnees["sexe"])
