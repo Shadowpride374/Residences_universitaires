@@ -1,5 +1,6 @@
 # residences/interface/menu_logement.py
 from residences.dates import aujourdhui, en_texte
+from residences.services.importation import importer_residents
 from residences.enums import genre_pour_sexe
 from residences.erreurs import ErreurMetier
 from residences.interface.saisie import (
@@ -23,8 +24,9 @@ def afficher_menu_logement(conn):
         print("2) Enregistrer un paiement")
         print("3) Fin de séjour d'un résident")
         print("4) Statistiques d'occupation")
+        print("5) Importer des résidents (CSV)")
         print("0) Retour")
-        choix = saisir_entier("Votre choix", 0, 4)
+        choix = saisir_entier("Votre choix", 0, 5)
         if choix == 0:
             return
         elif choix == 1:
@@ -35,6 +37,8 @@ def afficher_menu_logement(conn):
             ecran_fin_sejour(conn)
         elif choix == 4:
             ecran_statistiques(conn)
+        elif choix == 5:
+            ecran_importation(conn)
 
 
 def ecran_inscrire_et_affecter(conn):
@@ -152,3 +156,16 @@ def ecran_statistiques(conn):
     for genre in genres:
         print(genre, ": taux", genres[genre]["taux"], "%,",
               genres[genre]["situation"]["libres"], "places libres")
+
+
+def ecran_importation(conn):
+    print("--- Importation CSV ---")
+    chemin = saisir_texte("Chemin du fichier (ex. donnees/residents.csv)")
+    try:
+        importes, rejets = importer_residents(conn, chemin)
+    except (OSError, UnicodeDecodeError) as erreur:
+        print("Impossible de lire le fichier :", erreur)
+        return
+    print(importes, "résident(s) importé(s).")
+    for numero, message in rejets:
+        print("  Ligne", numero, "rejetée :", message)
