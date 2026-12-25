@@ -1,8 +1,8 @@
-
+from pathlib import Path
 
 # --- Fichiers et dossiers ---
 NOM_BASE = "residences.db"
-FICHIER_SCHEMA = "schema.sql"
+FICHIER_SCHEMA = Path(__file__).with_name("schema.sql")
 DOSSIER_RAPPORTS = "rapports"
 FORMAT_DATE = "%Y-%m-%d"
 
