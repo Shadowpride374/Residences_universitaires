@@ -26,11 +26,10 @@ def verifier_decision(decision, cause, residents_concernes):
     if cause is None:
         raise DonneeInvalideError("La cause est obligatoire")
     # verifierqu'on a au moins un résident concerne par la cause
-    if cause == CauseInspection.RESIDENTS:
-        if residents_concernes is None or len(residents_concernes) == 0:
-            raise DonneeInvalideError(
-                "Cause RESIDENTS : il faut désigner au moins un résident"
-            )
+    if cause == CauseInspection.RESIDENTS and not residents_concernes:
+        raise DonneeInvalideError(
+            "Cause RESIDENTS : il faut désigner au moins un résident"
+        )
 
 
 def appliquer_decision(conn, type_cible, cible_id, decision, date, inspecteur):

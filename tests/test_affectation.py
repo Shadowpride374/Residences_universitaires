@@ -73,7 +73,7 @@ def test_chambre_de_3_pleine_refusee(conn):
 
 def test_resident_deja_loge_refuse(conn):
     cadre = creer_cadre_minimal(conn)
-    resident_id, aff_id = inscrire(conn, cadre["chambre_g3"])
+    resident_id, _aff_id = inscrire(conn, cadre["chambre_g3"])
     with pytest.raises(ResidentDejaLogeError):
         verifier_resident_libre(conn, resident_id)
 
@@ -126,6 +126,6 @@ def test_dates_incoherentes_refusees(conn):
         inscrire_et_affecter(
             conn, donnees("X7"), cadre["chambre_g3"], "2026-10-01", 3, "2026-09-01"
         )
-    resident_id, aff_id = inscrire(conn, cadre["chambre_g3"], "M", "2026-10-01", 3)
+    resident_id, _aff_id = inscrire(conn, cadre["chambre_g3"], "M", "2026-10-01", 3)
     with pytest.raises(DonneeInvalideError):
         terminer_sejour(conn, resident_id, "2026-09-01")

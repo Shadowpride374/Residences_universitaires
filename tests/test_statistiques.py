@@ -10,7 +10,7 @@ from tests.outils import creer_cadre_minimal, inscrire
 
 
 def test_base_vide_taux_zero(conn):
-    cadre = creer_cadre_minimal(conn)
+    creer_cadre_minimal(conn)
     assert taux_occupation(conn) == 0.0
     situation = places_par_situation(conn)
     assert situation["occupees"] == 0
@@ -56,7 +56,7 @@ def test_taux_utilisables_ignore_les_places_indisponibles(conn):
 
 
 def test_stats_par_batiment(conn):
-    cadre = creer_cadre_minimal(conn)
+    creer_cadre_minimal(conn)
     resultat = stats_par_batiment(conn)
     assert len(resultat) == 2
     assert resultat[0]["nom"] == "G1"

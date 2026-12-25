@@ -124,7 +124,7 @@ def main(arguments: list[str] | None = None) -> int:
             generer_graphique(conn, image)
         finally:
             conn.close()
-    except (sqlite3.Error, OSError):
+    except sqlite3.Error, OSError:
         logger.exception("Échec de la génération du rapport")
         return 1
     logger.info("Rapport écrit : %s", chemin)

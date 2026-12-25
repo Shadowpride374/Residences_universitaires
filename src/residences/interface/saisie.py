@@ -1,5 +1,5 @@
-from residences.dates import en_date
 from residences.dates import en_date, en_texte
+
 
 def saisir_texte(invite, obligatoire=True):
     """Demande un texte. Redemande tant que c'est vide (si obligatoire)."""
@@ -10,7 +10,7 @@ def saisir_texte(invite, obligatoire=True):
         print("  -> Ce champ est obligatoire.")
 
 
-def saisir_entier(invite, minimum=1_000_000 , maximum=None):
+def saisir_entier(invite, minimum=1_000_000, maximum=None):
     """Demande un nombre entier valide (entre minimum et maximum)."""
     while True:
         texte = input(invite + " : ").strip()

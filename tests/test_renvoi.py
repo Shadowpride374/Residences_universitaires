@@ -10,7 +10,7 @@ from tests.outils import creer_cadre_minimal, inscrire
 
 def test_cause_autre_sans_description_refusee(conn):
     cadre = creer_cadre_minimal(conn)
-    resident_id, aff_id = inscrire(conn, cadre["chambre_g3"])
+    resident_id, _aff_id = inscrire(conn, cadre["chambre_g3"])
     with pytest.raises(DonneeInvalideError):
         renvoyer_resident(
             conn, resident_id, CauseRenvoi.AUTRE, "", "2026-11-01", "Directeur"
@@ -20,7 +20,7 @@ def test_cause_autre_sans_description_refusee(conn):
 def test_renvoi_hors_inspection(conn):
     cadre = creer_cadre_minimal(conn)
     resident_id, aff_id = inscrire(conn, cadre["chambre_g3"])
-    renvoi_id = renvoyer_resident(
+    renvoyer_resident(
         conn,
         resident_id,
         CauseRenvoi.COMPORTEMENT,
@@ -39,7 +39,7 @@ def test_renvoi_hors_inspection(conn):
 
 def test_renvoi_sans_remboursement(conn):
     cadre = creer_cadre_minimal(conn)
-    resident_id, aff_id = inscrire(conn, cadre["chambre_g3"], nb_mois=9)
+    resident_id, _aff_id = inscrire(conn, cadre["chambre_g3"], nb_mois=9)
     renvoyer_resident(
         conn, resident_id, CauseRenvoi.IMPAYE, "x", "2026-11-01", "Directeur"
     )
@@ -49,7 +49,7 @@ def test_renvoi_sans_remboursement(conn):
 
 def test_renvoi_sans_affectation_active_refuse(conn):
     cadre = creer_cadre_minimal(conn)
-    resident_id, aff_id = inscrire(conn, cadre["chambre_g3"])
+    resident_id, _aff_id = inscrire(conn, cadre["chambre_g3"])
     renvoyer_resident(
         conn, resident_id, CauseRenvoi.COMPORTEMENT, "x", "2026-11-01", "Recteur"
     )
@@ -61,7 +61,7 @@ def test_renvoi_sans_affectation_active_refuse(conn):
 
 def test_date_de_renvoi_avant_l_entree_refusee(conn):
     cadre = creer_cadre_minimal(conn)
-    resident_id, aff_id = inscrire(conn, cadre["chambre_g3"], "M", "2026-10-01", 3)
+    resident_id, _aff_id = inscrire(conn, cadre["chambre_g3"], "M", "2026-10-01", 3)
     with pytest.raises(DonneeInvalideError):
         renvoyer_resident(
             conn, resident_id, CauseRenvoi.COMPORTEMENT, "x", "2026-09-01", "Recteur"

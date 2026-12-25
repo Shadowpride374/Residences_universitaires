@@ -1,57 +1,57 @@
-from enum import Enum
+from enum import StrEnum
 
 from residences.erreurs import DonneeInvalideError
 
 
-class Genre(str, Enum):
+class Genre(StrEnum):
     GARCONS = "GARCONS"
     FILLES = "FILLES"
 
 
-class Etat(str, Enum):
+class Etat(StrEnum):
     BON_ETAT = "BON_ETAT"
     EN_MAINTENANCE = "EN_MAINTENANCE"
     HORS_SERVICE = "HORS_SERVICE"
 
 
-class TypeCible(str, Enum):
+class TypeCible(StrEnum):
     BATIMENT = "BATIMENT"
     STUDIO = "STUDIO"
     CHAMBRE = "CHAMBRE"
 
 
-class StatutResident(str, Enum):
+class StatutResident(StrEnum):
     ACTIF = "ACTIF"
     ANCIEN = "ANCIEN"
     RENVOYE = "RENVOYE"
 
 
-class MotifFin(str, Enum):
+class MotifFin(StrEnum):
     FIN_NORMALE = "FIN_NORMALE"
     RENVOI = "RENVOI"
     RELOGEMENT = "RELOGEMENT"
     FERMETURE_SANS_SOLUTION = "FERMETURE_SANS_SOLUTION"
 
 
-class TypeInspection(str, Enum):
+class TypeInspection(StrEnum):
     ROUTINE = "ROUTINE"
     ENTREE_SORTIE = "ENTREE_SORTIE"
     SECURITE = "SECURITE"
     SUIVI = "SUIVI"
 
 
-class Decision(str, Enum):
+class Decision(StrEnum):
     GARDER_OUVERTE = "GARDER_OUVERTE"
     METTRE_EN_MAINTENANCE = "METTRE_EN_MAINTENANCE"
     FERMER = "FERMER"
 
 
-class CauseInspection(str, Enum):
+class CauseInspection(StrEnum):
     RESIDENTS = "RESIDENTS"
     INFRASTRUCTURE = "INFRASTRUCTURE"
 
 
-class CauseRenvoi(str, Enum):
+class CauseRenvoi(StrEnum):
     DEGRADATION = "DEGRADATION"
     COMPORTEMENT = "COMPORTEMENT"
     IMPAYE = "IMPAYE"
@@ -59,12 +59,12 @@ class CauseRenvoi(str, Enum):
     AUTRE = "AUTRE"
 
 
-class OrigineRenvoi(str, Enum):
+class OrigineRenvoi(StrEnum):
     INSPECTION = "INSPECTION"
     HORS_INSPECTION = "HORS_INSPECTION"
 
 
-class StatutIntervention(str, Enum):
+class StatutIntervention(StrEnum):
     OUVERTE = "OUVERTE"
     TERMINEE = "TERMINEE"
 

@@ -191,11 +191,11 @@ def creer_resident(
     colonnes = ["matricule", "nom", "prenom", "sexe", "filiere", "niveau", "telephone"]
     valeurs = [matricule, nom, prenom, sexe, filiere, niveau, telephone]
 
-    for cle in facultatifs:
+    for cle, valeur in facultatifs.items():
         if cle not in COLONNES_FACULTATIVES:
             raise DonneeInvalideError("Champ inconnu : " + cle)
         colonnes.append(cle)
-        valeurs.append(facultatifs[cle])
+        valeurs.append(valeur)
 
     marques = []
     for _ in colonnes:

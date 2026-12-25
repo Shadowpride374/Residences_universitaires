@@ -35,7 +35,7 @@ def test_fin_de_couverture():
 
 def test_date_paye_jusqu_au(conn):
     cadre = creer_cadre_minimal(conn)
-    resident_id, aff_id = inscrire(conn, cadre["chambre_g4"], "M", "2026-10-01", 3)
+    _resident_id, aff_id = inscrire(conn, cadre["chambre_g4"], "M", "2026-10-01", 3)
     assert date_paye_jusqu_au(conn, aff_id) == "2026-12-31"
     # un deuxième paiement de 1 mois allonge la couverture
     enregistrer_paiement(conn, aff_id, 1, "2026-12-20")
@@ -45,7 +45,7 @@ def test_date_paye_jusqu_au(conn):
 
 def test_a_jour_puis_en_retard(conn):
     cadre = creer_cadre_minimal(conn)
-    resident_id, aff_id = inscrire(conn, cadre["chambre_g4"], "M", "2026-10-01", 3)
+    _resident_id, aff_id = inscrire(conn, cadre["chambre_g4"], "M", "2026-10-01", 3)
     assert est_a_jour(conn, aff_id, "2026-12-31") is True
     assert est_a_jour(conn, aff_id, "2027-01-05") is False
     impayes = lister_impayes(conn, "2027-01-05")

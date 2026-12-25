@@ -5,7 +5,7 @@ from tests.outils import creer_cadre_minimal, inscrire
 def test_exemple_du_guide(conn):
 
     cadre = creer_cadre_minimal(conn)
-    resident_id, aff_id = inscrire(conn, cadre["chambre_g3"], "M", "2026-10-01", 6)
+    _resident_id, aff_id = inscrire(conn, cadre["chambre_g3"], "M", "2026-10-01", 6)
 
     assert mois_restants(conn, aff_id, "2026-12-10") == 3
     assert calculer_remboursement(conn, aff_id, "2026-12-10") == 30000
@@ -17,5 +17,5 @@ def test_exemple_du_guide(conn):
 
 def test_depart_le_dernier_jour_de_couverture(conn):
     cadre = creer_cadre_minimal(conn)
-    resident_id, aff_id = inscrire(conn, cadre["chambre_g3"], "M", "2026-10-01", 3)
+    _resident_id, aff_id = inscrire(conn, cadre["chambre_g3"], "M", "2026-10-01", 3)
     assert mois_restants(conn, aff_id, "2026-12-31") == 0

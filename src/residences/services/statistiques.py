@@ -2,8 +2,8 @@
 import sqlite3
 
 import pandas as pd
-from residences.enums import Etat, Genre
 
+from residences.enums import Etat, Genre
 from residences.repositories.logement_repo import (
     compter_occupants,
     lire_batiment_de_chambre,

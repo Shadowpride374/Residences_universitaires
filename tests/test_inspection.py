@@ -51,7 +51,7 @@ def test_garder_ouverte(conn):
 
 def test_fermer_cause_residents(conn):
     cadre = creer_cadre_minimal(conn)
-    resident_id, aff_id = inscrire(conn, cadre["chambre_g3"])
+    resident_id, _aff_id = inscrire(conn, cadre["chambre_g3"])
     inspecter(
         conn,
         TypeCible.CHAMBRE,
@@ -69,7 +69,7 @@ def test_fermer_cause_residents(conn):
 
 def test_maintenance_cause_infrastructure(conn):
     cadre = creer_cadre_minimal(conn)
-    resident_id, aff_id = inscrire(conn, cadre["chambre_g3"])
+    resident_id, _aff_id = inscrire(conn, cadre["chambre_g3"])
     bilan = inspecter(
         conn,
         TypeCible.CHAMBRE,
@@ -87,7 +87,7 @@ def test_maintenance_cause_infrastructure(conn):
 
 def test_fermer_cause_infrastructure(conn):
     cadre = creer_cadre_minimal(conn)
-    resident_id, aff_id = inscrire(conn, cadre["chambre_g3"])
+    resident_id, _aff_id = inscrire(conn, cadre["chambre_g3"])
     bilan = inspecter(
         conn,
         TypeCible.CHAMBRE,
@@ -106,7 +106,7 @@ def test_maintenance_cause_residents_2_sur_4(conn):
     cadre = creer_cadre_minimal(conn)
     ids = []
     for _ in range(4):
-        resident_id, aff_id = inscrire(conn, cadre["chambre_g4"])
+        resident_id, _aff_id = inscrire(conn, cadre["chambre_g4"])
         ids.append(resident_id)
     inspecter(
         conn,
@@ -131,8 +131,8 @@ def test_maintenance_cause_residents_2_sur_4(conn):
 
 def test_fermeture_d_un_studio_entier(conn):
     cadre = creer_cadre_minimal(conn)
-    r1, a1 = inscrire(conn, cadre["chambre_g3"])
-    r2, a2 = inscrire(conn, cadre["chambre_g4"])
+    r1, _a1 = inscrire(conn, cadre["chambre_g3"])
+    r2, _a2 = inscrire(conn, cadre["chambre_g4"])
     bilan = inspecter(
         conn,
         TypeCible.STUDIO,

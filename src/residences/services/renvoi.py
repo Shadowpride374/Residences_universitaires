@@ -10,9 +10,8 @@ from residences.repositories.logement_repo import (
 
 def verifier_cause_renvoi(cause, description):
     """La description est obligatoire quand la cause est AUTRE."""
-    if cause == CauseRenvoi.AUTRE:
-        if description is None or description.strip() == "":
-            raise DonneeInvalideError("Cause AUTRE : la description est obligatoire")
+    if cause == CauseRenvoi.AUTRE and not (description or "").strip():
+        raise DonneeInvalideError("Cause AUTRE : la description est obligatoire")
 
 
 def renvoyer_resident(

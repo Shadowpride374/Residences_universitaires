@@ -47,7 +47,7 @@ def donnees(matricule, sexe="M"):
 
 def test_1_inscription_avec_3_mois(conn):
     cadre = creer_cadre_minimal(conn)
-    resident_id, aff_id = inscrire(conn, cadre["chambre_g4"], "M", "2026-10-01", 3)
+    _resident_id, aff_id = inscrire(conn, cadre["chambre_g4"], "M", "2026-10-01", 3)
     assert lire_affectation(conn, aff_id) is not None
     assert date_paye_jusqu_au(conn, aff_id) == "2026-12-31"
 
@@ -121,7 +121,7 @@ def test_6_inspection_infrastructure_avec_chambre_libre(conn):
 
 def test_7_inspection_infrastructure_sans_chambre_libre(conn):
     cadre = creer_cadre_minimal(conn)
-    resident_id, aff_id = inscrire(conn, cadre["chambre_g3"], "M", "2026-10-01", 6)
+    _resident_id, aff_id = inscrire(conn, cadre["chambre_g3"], "M", "2026-10-01", 6)
 
     for _ in range(4):
         inscrire(conn, cadre["chambre_g4"])
@@ -147,8 +147,8 @@ def test_7_inspection_infrastructure_sans_chambre_libre(conn):
 
 def test_8_batiment_hors_service(conn):
     cadre = creer_cadre_minimal(conn)
-    r1, a1 = inscrire(conn, cadre["chambre_g3"])
-    r2, a2 = inscrire(conn, cadre["chambre_g4b"])
+    _r1, _a1 = inscrire(conn, cadre["chambre_g3"])
+    _r2, _a2 = inscrire(conn, cadre["chambre_g4b"])
     with conn:
         bilan = enregistrer_inspection(
             conn,
@@ -169,7 +169,7 @@ def test_9_cause_residents_2_sur_4(conn):
     cadre = creer_cadre_minimal(conn)
     ids = []
     for _ in range(4):
-        resident_id, aff_id = inscrire(conn, cadre["chambre_g4"])
+        resident_id, _aff_id = inscrire(conn, cadre["chambre_g4"])
         ids.append(resident_id)
     with conn:
         enregistrer_inspection(
@@ -219,7 +219,8 @@ def test_11_rapport_hebdomadaire(conn, tmp_path, monkeypatch):
     texte = rapport.generer_rapport_texte(donnees_rapport, "2026-12-20")
     chemin = rapport.sauvegarder_rapport(texte, "2026-12-20")
 
-    contenu = open(chemin, encoding="utf-8").read()
+    with open(chemin, encoding="utf-8") as fichier:
+        contenu = fichier.read()
     assert "PLACES PAR BÂTIMENT" in contenu
     assert "2026-12-31" in contenu  # sortie sous 15 jours
     assert len(donnees_rapport["sorties_proches"]) == 1
