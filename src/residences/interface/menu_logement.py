@@ -27,7 +27,7 @@ from residences.services.affectation import (
 )
 from residences.services.importation import importer_residents
 from residences.services.paiement import date_paye_jusqu_au, enregistrer_paiement
-from residences.services.statistiques import stats_par_batiment, stats_par_genre
+from residences.services.statistiques import resume_par_genre, stats_par_batiment
 
 
 def afficher_menu_logement(conn: sqlite3.Connection) -> None:
@@ -188,16 +188,8 @@ def ecran_statistiques(conn: sqlite3.Connection) -> None:
             "%",
         )
     print()
-    genres = stats_par_genre(conn)
-    for genre in genres:
-        print(
-            genre,
-            ": taux",
-            genres[genre]["taux"],
-            "%,",
-            genres[genre]["situation"]["libres"],
-            "places libres",
-        )
+    print("Résumé par genre :")
+    print(resume_par_genre(conn).to_string())
 
 
 def ecran_importation(conn: sqlite3.Connection) -> None:

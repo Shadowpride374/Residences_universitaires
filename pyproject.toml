@@ -5,7 +5,7 @@ description = "Residences universitaires"
 readme = "README.md"
 authors = [
     { name = "Amoussou O'neile Michelle", email = "kurokokagami908@gmail.com" },
-{ name = "Moussa Daouda Chamsiya", email = "siya@gmail.com" },
+{ name = "Moussa Daouda Chamsiya", email = "siyadaouda2909@gmail.com" },
 ]
 requires-python = ">=3.14"
 dependencies = [
