@@ -1,6 +1,7 @@
 # ouverture de la base et création des tables.
 import sqlite3
-from residences.config import NOM_BASE, FICHIER_SCHEMA
+
+from residences.config import FICHIER_SCHEMA, NOM_BASE
 
 
 def get_connexion(chemin=NOM_BASE):

@@ -1,17 +1,28 @@
 # residences/interface/menu_logement.py
 from residences.dates import aujourdhui, en_texte
-from residences.services.importation import importer_residents
 from residences.enums import genre_pour_sexe
 from residences.erreurs import ErreurMetier
 from residences.interface.saisie import (
-    saisir_texte, saisir_entier, saisir_date, choisir_dans_liste)
+    choisir_dans_liste,
+    saisir_date,
+    saisir_entier,
+    saisir_texte,
+)
 from residences.repositories.logement_repo import (
-    lister_batiments, lister_chambres_batiment, lire_studio,
-    chercher_resident_par_matricule, lire_affectation_active, compter_occupants)
+    chercher_resident_par_matricule,
+    compter_occupants,
+    lire_affectation_active,
+    lire_studio,
+    lister_batiments,
+    lister_chambres_batiment,
+)
 from residences.services.affectation import (
-    chambres_disponibles, inscrire_et_affecter, terminer_sejour)
-from residences.services.paiement import (
-    enregistrer_paiement, date_paye_jusqu_au)
+    chambres_disponibles,
+    inscrire_et_affecter,
+    terminer_sejour,
+)
+from residences.services.importation import importer_residents
+from residences.services.paiement import date_paye_jusqu_au, enregistrer_paiement
 from residences.services.statistiques import stats_par_batiment, stats_par_genre
 
 
@@ -57,8 +68,6 @@ def ecran_inscrire_et_affecter(conn):
     donnees["filiere"] = saisir_texte("Filière")
     donnees["niveau"] = saisir_texte("Niveau (L1, L2, L3, M1, M2)")
     donnees["telephone"] = saisir_texte("Téléphone")
-    
-   
 
     # On propose seulement les bâtiments du bon genre.
     genre = genre_pour_sexe(donnees["sexe"])
@@ -84,9 +93,15 @@ def ecran_inscrire_et_affecter(conn):
             studio = lire_studio(conn, chambre.studio_id)
             places = chambre.capacite - compter_occupants(conn, chambre.id)
             chambres.append(chambre)
-            textes.append("Studio " + str(studio.numero) + " - chambre "
-                          + str(chambre.numero) + " (" + str(places)
-                          + " place(s) libre(s))")
+            textes.append(
+                "Studio "
+                + str(studio.numero)
+                + " - chambre "
+                + str(chambre.numero)
+                + " ("
+                + str(places)
+                + " place(s) libre(s))"
+            )
     if len(chambres) == 0:
         print("Aucune chambre libre dans ce bâtiment.")
         return
@@ -99,7 +114,8 @@ def ecran_inscrire_et_affecter(conn):
     try:
         with conn:
             affectation_id = inscrire_et_affecter(
-                conn, donnees, chambre.id, date_entree, nb_mois)
+                conn, donnees, chambre.id, date_entree, nb_mois
+            )
         print("Inscription réussie (affectation n°" + str(affectation_id) + ").")
         print("Payé jusqu'au :", date_paye_jusqu_au(conn, affectation_id))
     except ErreurMetier as erreur:
@@ -122,8 +138,10 @@ def ecran_paiement(conn):
     try:
         with conn:
             enregistrer_paiement(conn, affectation.id, nb_mois, date_paiement)
-        print("Paiement enregistré. Payé jusqu'au :",
-              date_paye_jusqu_au(conn, affectation.id))
+        print(
+            "Paiement enregistré. Payé jusqu'au :",
+            date_paye_jusqu_au(conn, affectation.id),
+        )
     except ErreurMetier as erreur:
         print("REFUSÉ :", erreur)
 
@@ -148,14 +166,30 @@ def ecran_statistiques(conn):
     print("--- Statistiques d'occupation ---")
     for bat in stats_par_batiment(conn):
         s = bat["situation"]
-        print("Bâtiment", bat["nom"], "(" + bat["genre"] + ") :",
-              s["occupees"], "occupées /", s["total"], "places -",
-              s["libres"], "libres - taux", bat["taux"], "%")
+        print(
+            "Bâtiment",
+            bat["nom"],
+            "(" + bat["genre"] + ") :",
+            s["occupees"],
+            "occupées /",
+            s["total"],
+            "places -",
+            s["libres"],
+            "libres - taux",
+            bat["taux"],
+            "%",
+        )
     print()
     genres = stats_par_genre(conn)
     for genre in genres:
-        print(genre, ": taux", genres[genre]["taux"], "%,",
-              genres[genre]["situation"]["libres"], "places libres")
+        print(
+            genre,
+            ": taux",
+            genres[genre]["taux"],
+            "%,",
+            genres[genre]["situation"]["libres"],
+            "places libres",
+        )
 
 
 def ecran_importation(conn):

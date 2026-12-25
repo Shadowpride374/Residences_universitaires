@@ -1,17 +1,25 @@
-
 from residences.dates import en_date, en_texte, fin_de_couverture
-from residences.enums import genre_pour_sexe
+from residences.enums import MotifFin, StatutResident, genre_pour_sexe
 from residences.erreurs import (
-    DonneeInvalideError, GenreIncompatibleError, LogementIndisponibleError, CapaciteDepasseeError,
-    ResidentDejaLogeError)
+    CapaciteDepasseeError,
+    DonneeInvalideError,
+    GenreIncompatibleError,
+    LogementIndisponibleError,
+    ResidentDejaLogeError,
+)
 from residences.repositories.logement_repo import (
-    lire_chambre, lire_batiment_de_chambre,
-    compter_occupants, lire_affectation_active, lister_toutes_les_chambres,
-    creer_resident, creer_affectation, terminer_affectation,
-    modifier_statut_resident)
+    compter_occupants,
+    creer_affectation,
+    creer_resident,
+    lire_affectation_active,
+    lire_batiment_de_chambre,
+    lire_chambre,
+    lister_toutes_les_chambres,
+    modifier_statut_resident,
+    terminer_affectation,
+)
 from residences.services.etat import chambre_est_utilisable
-from residences.services.paiement import verifier_nb_mois, enregistrer_paiement
-from residences.enums import MotifFin, StatutResident
+from residences.services.paiement import enregistrer_paiement, verifier_nb_mois
 
 
 def verifier_genre(sexe, genre_batiment):
@@ -19,7 +27,8 @@ def verifier_genre(sexe, genre_batiment):
     genre_du_resident = genre_pour_sexe(sexe)
     if genre_du_resident != genre_batiment:
         raise GenreIncompatibleError(
-            "Ce bâtiment est réservé aux " + str(genre_batiment))
+            "Ce bâtiment est réservé aux " + str(genre_batiment)
+        )
 
 
 def verifier_chambre_utilisable(conn, chambre_id):
@@ -27,7 +36,8 @@ def verifier_chambre_utilisable(conn, chambre_id):
     n'est pas en BON_ETAT."""
     if not chambre_est_utilisable(conn, chambre_id):
         raise LogementIndisponibleError(
-            "La chambre, son studio ou son bâtiment n'est pas en bon état")
+            "La chambre, son studio ou son bâtiment n'est pas en bon état"
+        )
 
 
 def verifier_capacite(conn, chambre_id):
@@ -63,8 +73,14 @@ def chambres_disponibles(conn, genre, exclure_chambre_ids=()):
     return resultat
 
 
-def inscrire_et_affecter(conn, donnees_resident, chambre_id, date_entree,
-                         nb_mois_payes, date_sortie_prevue=None):
+def inscrire_et_affecter(
+    conn,
+    donnees_resident,
+    chambre_id,
+    date_entree,
+    nb_mois_payes,
+    date_sortie_prevue=None,
+):
     """Inscrit un nouveau résident, l'affecte à une chambre et enregistre
     son premier paiement. Renvoie l'id de l'affectation.
 
@@ -90,7 +106,8 @@ def inscrire_et_affecter(conn, donnees_resident, chambre_id, date_entree,
         fin = fin_de_couverture(en_date(date_entree), nb_mois_payes)
         date_sortie_prevue = en_texte(fin)
     affectation_id = creer_affectation(
-        conn, resident_id, chambre_id, date_entree, date_sortie_prevue)
+        conn, resident_id, chambre_id, date_entree, date_sortie_prevue
+    )
     enregistrer_paiement(conn, affectation_id, nb_mois_payes, date_entree)
     return affectation_id
 

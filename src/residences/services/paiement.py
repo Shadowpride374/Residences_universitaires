@@ -1,15 +1,23 @@
-
 from datetime import timedelta
 
 from residences.config import (
-    PRIX_MENSUEL, MOIS_MIN_PREMIER_PAIEMENT, MOIS_MIN_PAIEMENT_SUIVANT,
-    JOURS_ALERTE_PAIEMENT)
+    JOURS_ALERTE_PAIEMENT,
+    MOIS_MIN_PAIEMENT_SUIVANT,
+    MOIS_MIN_PREMIER_PAIEMENT,
+    PRIX_MENSUEL,
+)
 from residences.dates import en_date, en_texte, fin_de_couverture, jours_entre
-from residences.erreurs import PaiementInsuffisantError, DonneeInvalideError
-from residences.repositories.logement_repo import (
-    creer_paiement, lire_affectation, lister_chaine_sejour, total_mois_payes,
-    lister_affectations_actives, lire_resident, somme_paiements)
+from residences.erreurs import DonneeInvalideError, PaiementInsuffisantError
 from residences.repositories.entretien_repo import somme_remboursements
+from residences.repositories.logement_repo import (
+    creer_paiement,
+    lire_affectation,
+    lire_resident,
+    lister_affectations_actives,
+    lister_chaine_sejour,
+    somme_paiements,
+    total_mois_payes,
+)
 
 
 def calculer_montant(nb_mois):
@@ -27,8 +35,8 @@ def verifier_nb_mois(nb_mois, premier_paiement):
         minimum = MOIS_MIN_PAIEMENT_SUIVANT
     if nb_mois < minimum:
         raise PaiementInsuffisantError(
-            "Minimum " + str(minimum) + " mois (vous avez demandé "
-            + str(nb_mois) + ")")
+            "Minimum " + str(minimum) + " mois (vous avez demandé " + str(nb_mois) + ")"
+        )
 
 
 def enregistrer_paiement(conn, affectation_id, nb_mois, date_paiement):
@@ -36,7 +44,7 @@ def enregistrer_paiement(conn, affectation_id, nb_mois, date_paiement):
     Le paiement est un « premier paiement » si le séjour n'a encore
     aucun mois payé (on regarde toute la chaîne de relogements)."""
     deja_paye = total_mois_payes(conn, affectation_id)
-    premier = (deja_paye == 0)
+    premier = deja_paye == 0
     verifier_nb_mois(nb_mois, premier)
     montant = calculer_montant(nb_mois)
     return creer_paiement(conn, affectation_id, date_paiement, nb_mois, montant)
@@ -102,4 +110,3 @@ def total_encaisse(conn, date_debut=None, date_fin=None):
     paye = somme_paiements(conn, date_debut, date_fin)
     rembourse = somme_remboursements(conn, date_debut, date_fin)
     return paye - rembourse
-

@@ -1,8 +1,16 @@
 # residences/services/statistiques.py
+import sqlite3
+
+import pandas as pd
 from residences.enums import Etat, Genre
+
 from residences.repositories.logement_repo import (
-    lister_toutes_les_chambres, lire_batiment_de_chambre, compter_occupants,
-    lister_batiments, lister_residents_actifs)
+    compter_occupants,
+    lire_batiment_de_chambre,
+    lister_batiments,
+    lister_residents_actifs,
+    lister_toutes_les_chambres,
+)
 from residences.services.etat import etat_effectif_chambre
 
 
@@ -33,8 +41,13 @@ def places_par_situation(conn, batiment_id=None, genre=None):
             hors_service = hors_service + chambre.capacite
 
     total = libres + occupees + maintenance + hors_service
-    return {"libres": libres, "occupees": occupees, "maintenance": maintenance,
-            "hors_service": hors_service, "total": total}
+    return {
+        "libres": libres,
+        "occupees": occupees,
+        "maintenance": maintenance,
+        "hors_service": hors_service,
+        "total": total,
+    }
 
 
 def taux_occupation(conn, batiment_id=None, genre=None):
@@ -59,12 +72,14 @@ def stats_par_batiment(conn):
     """Liste de dictionnaires : nom, genre, situation, taux."""
     resultat = []
     for batiment in lister_batiments(conn):
-        resultat.append({
-            "nom": batiment.nom,
-            "genre": batiment.genre,
-            "situation": places_par_situation(conn, batiment_id=batiment.id),
-            "taux": taux_occupation(conn, batiment_id=batiment.id),
-        })
+        resultat.append(
+            {
+                "nom": batiment.nom,
+                "genre": batiment.genre,
+                "situation": places_par_situation(conn, batiment_id=batiment.id),
+                "taux": taux_occupation(conn, batiment_id=batiment.id),
+            }
+        )
     return resultat
 
 
@@ -81,3 +96,30 @@ def stats_par_genre(conn):
 
 def nombre_residents_actifs(conn):
     return len(lister_residents_actifs(conn))
+
+
+def tableau_occupation(conn: sqlite3.Connection) -> pd.DataFrame:
+    """Renvoie un tableau pandas de l'occupation, une ligne par bâtiment."""
+    lignes = [
+        {"batiment": b["nom"], "genre": b["genre"], **b["situation"], "taux": b["taux"]}
+        for b in stats_par_batiment(conn)
+    ]
+    colonnes = [
+        "batiment",
+        "genre",
+        "libres",
+        "occupees",
+        "maintenance",
+        "hors_service",
+        "total",
+        "taux",
+    ]
+    return pd.DataFrame(lignes, columns=colonnes)
+
+
+def resume_par_genre(conn: sqlite3.Connection) -> pd.DataFrame:
+    """Regroupe les places par genre et calcule le taux d'occupation."""
+    tableau = tableau_occupation(conn)
+    resume = tableau.groupby("genre")[["libres", "occupees", "total"]].sum()
+    resume["taux"] = (100 * resume["occupees"] / resume["total"]).round(1).fillna(0)
+    return resume

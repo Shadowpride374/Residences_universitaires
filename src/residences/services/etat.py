@@ -1,8 +1,14 @@
 from residences.enums import Etat, TypeCible
 from residences.repositories.logement_repo import (
-    lire_batiment, lire_studio, lire_chambre,
-    lister_chambres_studio, lister_chambres_batiment,
-    modifier_etat_batiment, modifier_etat_studio, modifier_etat_chambre)
+    lire_batiment,
+    lire_chambre,
+    lire_studio,
+    lister_chambres_batiment,
+    lister_chambres_studio,
+    modifier_etat_batiment,
+    modifier_etat_chambre,
+    modifier_etat_studio,
+)
 
 
 def etat_propre(conn, type_cible, cible_id):
@@ -35,7 +41,6 @@ def chambre_est_utilisable(conn, chambre_id):
     return etat_effectif_chambre(conn, chambre_id) == Etat.BON_ETAT
 
 
-
 def chambres_de_cible(conn, type_cible, cible_id):
     """Liste des ids de chambres concernées par la cible :
     une chambre, les 2 d'un studio, ou toutes celles d'un bâtiment."""
@@ -49,6 +54,7 @@ def chambres_de_cible(conn, type_cible, cible_id):
         for chambre in lister_chambres_batiment(conn, cible_id):
             ids.append(chambre.id)
     return ids
+
 
 def changer_etat(conn, type_cible, cible_id, nouvel_etat):
     """Change l'état de la cible (appelle le bon modifier_etat_*)."""

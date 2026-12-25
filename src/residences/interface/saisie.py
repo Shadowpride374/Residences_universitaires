@@ -1,4 +1,3 @@
-
 from residences.dates import en_date
 
 
@@ -41,7 +40,7 @@ def saisir_date(invite, defaut=None):
         if texte == "" and defaut is not None:
             return defaut
         try:
-            en_date(texte)            # sert seulement à vérifier le format
+            en_date(texte)  # sert seulement à vérifier le format
             return texte
         except ValueError:
             print("  -> Date invalide. Exemple : 2026-12-31")

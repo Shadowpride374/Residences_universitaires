@@ -16,7 +16,7 @@ def en_texte(d):
 
 
 def aujourdhui():
-    """Date du jour """
+    """Date du jour"""
     return date.today()
 
 
@@ -31,5 +31,5 @@ def fin_de_couverture(date_debut, nb_mois):
 
 
 def jours_entre(d1, d2):
-    """Nombre de jours entre deux dates """
+    """Nombre de jours entre deux dates"""
     return (d2 - d1).days

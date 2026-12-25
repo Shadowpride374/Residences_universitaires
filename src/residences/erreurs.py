@@ -1,4 +1,3 @@
-
 class ErreurMetier(Exception):
     """Classe mere de toutes les erreurs de regles de gestion."""
 
@@ -39,3 +38,10 @@ class ErreurValidation(ErreurMetier):
 
 class ErreurIntrouvable(ErreurMetier):
     """Un element demande n'existe pas (resident, chambre...)."""
+
+
+def exiger_trouve[T](objet: T | None) -> T:
+    """Renvoie l'objet, ou lève ErreurIntrouvable s'il n'existe pas."""
+    if objet is None:
+        raise ErreurIntrouvable("Élément introuvable")
+    return objet

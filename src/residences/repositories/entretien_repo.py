@@ -1,12 +1,9 @@
 from residences.enums import TypeCible
-from residences.models.entretien import (
-    Intervention, Inspection, Renvoi, Remboursement)
+from residences.models.entretien import Inspection, Intervention, Remboursement, Renvoi
 
- 
+
 def _colonnes_cible(type_cible, cible_id):
-
-
-    """ recupération des colonnes ciblées par les actions d'entretien"""
+    """recupération des colonnes ciblées par les actions d'entretien"""
     if type_cible == TypeCible.BATIMENT:
         return (cible_id, None, None)
     if type_cible == TypeCible.STUDIO:
@@ -17,7 +14,6 @@ def _colonnes_cible(type_cible, cible_id):
 
 
 def _nom_colonne_cible(type_cible):
-
     """recuperation des noms des colonnes ciblées"""
     if type_cible == TypeCible.BATIMENT:
         return "batiment_id"
@@ -28,7 +24,6 @@ def _nom_colonne_cible(type_cible):
     raise ValueError("Type de cible inconnu : " + str(type_cible))
 
 
-
 def cible_de_intervention(intervention):
     """Renvoie (type_cible, cible_id) d'une Intervention."""
     if intervention.batiment_id is not None:
@@ -37,32 +32,46 @@ def cible_de_intervention(intervention):
         return (TypeCible.STUDIO, intervention.studio_id)
     return (TypeCible.CHAMBRE, intervention.chambre_id)
 
-#-----------------------------------------------------#
-#Intervention
-#-------------------------------------------------------#
 
-def creer_intervention(conn, type_cible, cible_id, type_intervention,description, date_debut, date_fin_prevue=None):
+# -----------------------------------------------------#
+# Intervention
+# -------------------------------------------------------#
+
+
+def creer_intervention(
+    conn,
+    type_cible,
+    cible_id,
+    type_intervention,
+    description,
+    date_debut,
+    date_fin_prevue=None,
+):
     """Insert une intervention ouverte dans la base"""
     bat, stu, cha = _colonnes_cible(type_cible, cible_id)
     curseur = conn.execute(
         "INSERT INTO Intervention (batiment_id, studio_id, chambre_id, type, "
         "description, date_debut, date_fin_prevue) VALUES (?, ?, ?, ?, ?, ?, ?)",
-        (bat, stu, cha, type_intervention, description, date_debut,
-         date_fin_prevue))
+        (bat, stu, cha, type_intervention, description, date_debut, date_fin_prevue),
+    )
     return curseur.lastrowid
+
 
 def lire_intervention(conn, intervention_id):
     ligne = conn.execute(
-        "SELECT * FROM Intervention WHERE id = ?", (intervention_id,)).fetchone()
+        "SELECT * FROM Intervention WHERE id = ?", (intervention_id,)
+    ).fetchone()
     if ligne is None:
         return None
     return Intervention.from_row(ligne)
 
+
 def terminer_intervention(conn, intervention_id, date_fin_reelle):
     """mettre fin à une intervention en mettant le statut à TERMINEE"""
     conn.execute(
-        "UPDATE Intervention SET statut = 'TERMINEE', date_fin_reelle = ? "
-        "WHERE id = ?", (date_fin_reelle, intervention_id))
+        "UPDATE Intervention SET statut = 'TERMINEE', date_fin_reelle = ? WHERE id = ?",
+        (date_fin_reelle, intervention_id),
+    )
 
 
 def lister_interventions_ouvertes(conn, type_cible=None, cible_id=None):
@@ -75,7 +84,10 @@ def lister_interventions_ouvertes(conn, type_cible=None, cible_id=None):
         colonne = _nom_colonne_cible(type_cible)
         lignes = conn.execute(
             "SELECT * FROM Intervention WHERE statut = 'OUVERTE' AND "
-            + colonne + " = ? ORDER BY id", (cible_id,)).fetchall()
+            + colonne
+            + " = ? ORDER BY id",
+            (cible_id,),
+        ).fetchall()
     resultat = []
     for ligne in lignes:
         resultat.append(Intervention.from_row(ligne))
@@ -87,7 +99,8 @@ def lister_interventions_en_retard(conn, date_ref):
     lignes = conn.execute(
         "SELECT * FROM Intervention WHERE statut = 'OUVERTE' "
         "AND date_fin_prevue IS NOT NULL AND date_fin_prevue < ? ORDER BY id",
-        (date_ref,)).fetchall()
+        (date_ref,),
+    ).fetchall()
     resultat = []
     for ligne in lignes:
         resultat.append(Intervention.from_row(ligne))
@@ -99,17 +112,35 @@ def lister_interventions_en_retard(conn, date_ref):
 # ---------------------------------------------------------------
 
 
-def creer_inspection(conn, type_cible, cible_id, type_inspection,
-                     date_inspection, inspecteur, decision, cause,
-                     observations):
+def creer_inspection(
+    conn,
+    type_cible,
+    cible_id,
+    type_inspection,
+    date_inspection,
+    inspecteur,
+    decision,
+    cause,
+    observations,
+):
     """Insère l'inspection et renvoie son id."""
     bat, stu, cha = _colonnes_cible(type_cible, cible_id)
     curseur = conn.execute(
         "INSERT INTO Inspection (batiment_id, studio_id, chambre_id, type, "
         "date_inspection, inspecteur, decision, cause, observations) "
         "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
-        (bat, stu, cha, type_inspection, date_inspection, inspecteur,
-         decision, cause, observations))
+        (
+            bat,
+            stu,
+            cha,
+            type_inspection,
+            date_inspection,
+            inspecteur,
+            decision,
+            cause,
+            observations,
+        ),
+    )
     return curseur.lastrowid
 
 
@@ -118,11 +149,15 @@ def lier_residents_inspection(conn, inspection_id, liste_resident_ids):
     for resident_id in liste_resident_ids:
         conn.execute(
             "INSERT INTO Inspection_resident (inspection_id, resident_id) "
-            "VALUES (?, ?)", (inspection_id, resident_id))
+            "VALUES (?, ?)",
+            (inspection_id, resident_id),
+        )
+
 
 def lire_inspection(conn, inspection_id):
     ligne = conn.execute(
-        "SELECT * FROM Inspection WHERE id = ?", (inspection_id,)).fetchone()
+        "SELECT * FROM Inspection WHERE id = ?", (inspection_id,)
+    ).fetchone()
     if ligne is None:
         return None
     return Inspection.from_row(ligne)
@@ -134,59 +169,79 @@ def derniere_inspection(conn, type_cible, cible_id):
     ligne = conn.execute(
         "SELECT * FROM Inspection WHERE " + colonne + " = ? "
         "ORDER BY date_inspection DESC, id DESC LIMIT 1",
-        (cible_id,)).fetchone()
+        (cible_id,),
+    ).fetchone()
     if ligne is None:
         return None
     return Inspection.from_row(ligne)
 
 
-#----------------------------------------------
-#Renvoi
-#----------------------------------------------------
+# ----------------------------------------------
+# Renvoi
+# ----------------------------------------------------
 
 
-def creer_renvoi(conn, resident_id, affectation_id, date_renvoi, cause,
-                 description, decide_par, origine, inspection_id=None):
+def creer_renvoi(
+    conn,
+    resident_id,
+    affectation_id,
+    date_renvoi,
+    cause,
+    description,
+    decide_par,
+    origine,
+    inspection_id=None,
+):
     curseur = conn.execute(
         "INSERT INTO Renvoi (resident_id, affectation_id, inspection_id, "
         "date_renvoi, cause, description, decide_par, origine) "
         "VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
-        (resident_id, affectation_id, inspection_id, date_renvoi, cause,
-         description, decide_par, origine))
+        (
+            resident_id,
+            affectation_id,
+            inspection_id,
+            date_renvoi,
+            cause,
+            description,
+            decide_par,
+            origine,
+        ),
+    )
     return curseur.lastrowid
-
 
 
 def lister_renvois_resident(conn, resident_id):
     lignes = conn.execute(
-        "SELECT * FROM Renvoi WHERE resident_id = ? ORDER BY id",
-        (resident_id,)).fetchall()
+        "SELECT * FROM Renvoi WHERE resident_id = ? ORDER BY id", (resident_id,)
+    ).fetchall()
     resultat = []
     for ligne in lignes:
         resultat.append(Renvoi.from_row(ligne))
     return resultat
 
 
-#On ne peut pas annuler un renvoi ou le modifier 
+# On ne peut pas annuler un renvoi ou le modifier
 
 # ------------------------------------------------------------------------------------
 # REMBOURSEMENTS
-#Remboursement en cas de départ avant la date ou de manque de place pour relogement
+# Remboursement en cas de départ avant la date ou de manque de place pour relogement
 # -----------------------------------------------------------------------------------
 
-def creer_remboursement(conn, affectation_id, montant, date_remboursement,
-                        motif):
+
+def creer_remboursement(conn, affectation_id, montant, date_remboursement, motif):
     curseur = conn.execute(
         "INSERT INTO Remboursement (affectation_id, montant, "
         "date_remboursement, motif) VALUES (?, ?, ?, ?)",
-        (affectation_id, montant, date_remboursement, motif))
+        (affectation_id, montant, date_remboursement, motif),
+    )
     return curseur.lastrowid
 
 
 def lister_remboursements(conn, affectation_id):
     lignes = conn.execute(
         "SELECT * FROM Remboursement WHERE affectation_id = ? ORDER BY id",
-        (affectation_id,)).fetchall()
+        (affectation_id,),
+    ).fetchall()
     resultat = []
     for ligne in lignes:
         resultat.append(Remboursement.from_row(ligne))
@@ -204,10 +259,3 @@ def somme_remboursements(conn, date_debut=None, date_fin=None):
         requete = requete + " AND date_remboursement <= ?"
         valeurs.append(date_fin)
     return conn.execute(requete, valeurs).fetchone()[0]
-
-
-
-
-
-
-      

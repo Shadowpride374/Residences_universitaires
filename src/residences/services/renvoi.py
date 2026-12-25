@@ -1,23 +1,24 @@
-from residences.enums import (
-    CauseRenvoi, MotifFin, StatutResident, OrigineRenvoi)
+from residences.enums import CauseRenvoi, MotifFin, OrigineRenvoi, StatutResident
 from residences.erreurs import DonneeInvalideError
-from residences.repositories.logement_repo import (
-    lire_affectation_active, terminer_affectation, modifier_statut_resident)
 from residences.repositories.entretien_repo import creer_renvoi
-
+from residences.repositories.logement_repo import (
+    lire_affectation_active,
+    modifier_statut_resident,
+    terminer_affectation,
+)
 
 
 def verifier_cause_renvoi(cause, description):
     """La description est obligatoire quand la cause est AUTRE."""
     if cause == CauseRenvoi.AUTRE:
         if description is None or description.strip() == "":
-            raise DonneeInvalideError(
-                "Cause AUTRE : la description est obligatoire")
+            raise DonneeInvalideError("Cause AUTRE : la description est obligatoire")
 
 
-def renvoyer_resident(conn, resident_id, cause, description, date,
-                      decide_par, inspection_id=None):
-    
+def renvoyer_resident(
+    conn, resident_id, cause, description, date, decide_par, inspection_id=None
+):
+
     verifier_cause_renvoi(cause, description)
     affectation = lire_affectation_active(conn, resident_id)
     if affectation is None:
@@ -25,7 +26,7 @@ def renvoyer_resident(conn, resident_id, cause, description, date,
 
     if date < affectation.date_entree:
         raise DonneeInvalideError("La date de renvoi précède la date d'entrée")
-      # 3) on termine l'affectation avec le motif RENVOI
+    # 3) on termine l'affectation avec le motif RENVOI
     terminer_affectation(conn, affectation.id, date, MotifFin.RENVOI)
 
     # 4) le statut du résident devient RENVOYE
@@ -36,6 +37,14 @@ def renvoyer_resident(conn, resident_id, cause, description, date,
         origine = OrigineRenvoi.HORS_INSPECTION
     else:
         origine = OrigineRenvoi.INSPECTION
-    return creer_renvoi(conn, resident_id, affectation.id, date, cause,
-                        description, decide_par, origine, inspection_id)
-
+    return creer_renvoi(
+        conn,
+        resident_id,
+        affectation.id,
+        date,
+        cause,
+        description,
+        decide_par,
+        origine,
+        inspection_id,
+    )

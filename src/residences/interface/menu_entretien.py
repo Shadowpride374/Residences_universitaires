@@ -1,27 +1,27 @@
 from residences.dates import aujourdhui, en_texte
 from residences.enums import (
-    TypeCible,
-    TypeInspection,
-    Decision,
     CauseInspection,
     CauseRenvoi,
+    Decision,
+    TypeCible,
+    TypeInspection,
 )
 from residences.erreurs import ErreurMetier
 from residences.interface.saisie import (
-    saisir_texte,
-    saisir_entier,
-    saisir_date,
     choisir_dans_liste,
-)
-from residences.repositories.logement_repo import (
-    lister_batiments,
-    chercher_studio_par_numero,
-    lister_chambres_studio,
-    chercher_resident_par_matricule,
-    lire_resident,
+    saisir_date,
+    saisir_entier,
+    saisir_texte,
 )
 from residences.repositories.entretien_repo import lister_interventions_ouvertes
-from residences.services.entretien import ouvrir_intervention, cloturer_intervention
+from residences.repositories.logement_repo import (
+    chercher_resident_par_matricule,
+    chercher_studio_par_numero,
+    lire_resident,
+    lister_batiments,
+    lister_chambres_studio,
+)
+from residences.services.entretien import cloturer_intervention, ouvrir_intervention
 from residences.services.graphique import generer_graphique
 from residences.services.inspection import enregistrer_inspection
 from residences.services.relogement import residents_concernes

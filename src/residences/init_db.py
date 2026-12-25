@@ -1,11 +1,21 @@
 import os
+
 from residences.config import (
-    NOM_BASE, BATIMENTS_DEMO, STUDIOS_PAR_BATIMENT, CHAMBRES_PAR_STUDIO)
-from residences.database import get_connexion, creer_tables
+    BATIMENTS_DEMO,
+    CHAMBRES_PAR_STUDIO,
+    NOM_BASE,
+    STUDIOS_PAR_BATIMENT,
+)
+from residences.database import creer_tables, get_connexion
 from residences.repositories.logement_repo import (
-    creer_batiment, creer_studio, creer_chambre)
+    creer_batiment,
+    creer_chambre,
+    creer_studio,
+)
+
+
 def generer_structure(conn):
-    numero_studio = 1          # numérotation continue sur tous les bâtiments à partir de 1
+    numero_studio = 1  # numérotation continue sur tous les bâtiments à partir de 1
     compteur_chambres = 1
     for nom, genre in BATIMENTS_DEMO:
         batiment_id = creer_batiment(conn, nom, genre)
@@ -25,7 +35,7 @@ def generer_structure(conn):
 
 def main():
     if os.path.exists(NOM_BASE):
-        os.remove(NOM_BASE)       # on efface l'ancienne base et on ajoute la nouvelle'
+        os.remove(NOM_BASE)  # on efface l'ancienne base et on ajoute la nouvelle'
     conn = get_connexion()
     creer_tables(conn)
     generer_structure(conn)

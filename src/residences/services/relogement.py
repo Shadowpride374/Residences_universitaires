@@ -2,11 +2,16 @@
 
 from residences.enums import MotifFin, StatutResident, genre_pour_sexe
 from residences.repositories.logement_repo import (
-    lire_resident, lire_affectation_active, terminer_affectation,
-    creer_affectation, lier_affectation_suivante,
-    lister_affectations_actives_chambre, modifier_statut_resident)
-from residences.services.etat import chambres_de_cible
+    creer_affectation,
+    lier_affectation_suivante,
+    lire_affectation_active,
+    lire_resident,
+    lister_affectations_actives_chambre,
+    modifier_statut_resident,
+    terminer_affectation,
+)
 from residences.services.affectation import chambres_disponibles
+from residences.services.etat import chambres_de_cible
 from residences.services.remboursement import rembourser
 
 
@@ -33,8 +38,7 @@ def reloger_resident(conn, resident_id, date, chambres_exclues):
     """2 affectations actives pour un même resident est impossible,  donc on
     finit la ^remière avant la 2e, si aucun relogement n'est possible, la fonction retourne  REMBOURSE sinon RELOGE"""
     ancienne = lire_affectation_active(conn, resident_id)
-    nouvelle_chambre = trouver_chambre_relogement(
-        conn, resident_id, chambres_exclues)
+    nouvelle_chambre = trouver_chambre_relogement(conn, resident_id, chambres_exclues)
 
     if nouvelle_chambre is not None:
         #  on termine l'ancienne
@@ -44,17 +48,18 @@ def reloger_resident(conn, resident_id, date, chambres_exclues):
         if date_prevue is not None and date_prevue < date:
             date_prevue = None
         nouvelle_id = creer_affectation(
-            conn, resident_id, nouvelle_chambre, date, date_prevue)
+            conn, resident_id, nouvelle_chambre, date, date_prevue
+        )
         #  on relie l'ancienne à la nouvelle
         lier_affectation_suivante(conn, ancienne.id, nouvelle_id)
         return "RELOGE"
 
     # Aucune chambre libre ON ET  fin à l'affectation et on rembourse
-    terminer_affectation(
-        conn, ancienne.id, date, MotifFin.FERMETURE_SANS_SOLUTION)
+    terminer_affectation(conn, ancienne.id, date, MotifFin.FERMETURE_SANS_SOLUTION)
     rembourser(conn, ancienne.id, date, "Fermeture sans solution de relogement")
     modifier_statut_resident(conn, resident_id, StatutResident.ANCIEN)
     return "REMBOURSE"
+
 
 def traiter_fermeture(conn, type_cible, cible_id, date):
     """Pour chaque résident concerné, on appelle reloger_resident.
@@ -67,8 +72,3 @@ def traiter_fermeture(conn, type_cible, cible_id, date):
         resultat = reloger_resident(conn, resident_id, date, exclues)
         bilan.append((resident_id, resultat))
     return bilan
-
-
-
-
-

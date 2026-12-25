@@ -15,9 +15,12 @@ MOIS_MIN_PAIEMENT_SUIVANT = 1
 CHAMBRES_PAR_STUDIO = 2
 CAPACITES_VALIDES = (3, 4)
 STUDIOS_PAR_BATIMENT = 30
-BATIMENTS_DEMO = [            # (nom, genre) : à ajuster si 10 bâtiments
-    ("A", "GARCONS"), ("B", "GARCONS"), ("C", "GARCONS"),
-    ("D", "FILLES"),  ("E", "FILLES"),
+BATIMENTS_DEMO = [  # (nom, genre) : à ajuster si 10 bâtiments
+    ("A", "GARCONS"),
+    ("B", "GARCONS"),
+    ("C", "GARCONS"),
+    ("D", "FILLES"),
+    ("E", "FILLES"),
 ]
 
 # --- Délais (en jours) ---

@@ -2,9 +2,17 @@ import pytest
 
 from residences.erreurs import DonneeInvalideError
 from residences.repositories.logement_repo import (
-    creer_batiment, creer_studio, creer_chambre, lire_batiment,
-    creer_resident, chercher_resident_par_matricule, lister_chaine_sejour,
-    creer_affectation, terminer_affectation, lier_affectation_suivante)
+    chercher_resident_par_matricule,
+    creer_affectation,
+    creer_batiment,
+    creer_chambre,
+    creer_resident,
+    creer_studio,
+    lier_affectation_suivante,
+    lire_batiment,
+    lister_chaine_sejour,
+    terminer_affectation,
+)
 from tests.outils import creer_cadre_minimal, nouveau_resident
 
 
@@ -30,10 +38,21 @@ def test_matricule_deja_pris(conn):
 
 
 def test_champ_facultatif(conn):
-  creer_resident(conn,"A2","Nom","Prenom","F","Info","L1","90",lieu_naissance= "Ville test")
-  resident= chercher_resident_par_matricule(conn,"A2")
-  assert resident.lieu_naissance=="Ville test"
-  assert resident.photo is None
+    creer_resident(
+        conn,
+        "A2",
+        "Nom",
+        "Prenom",
+        "F",
+        "Info",
+        "L1",
+        "90",
+        lieu_naissance="Ville test",
+    )
+    resident = chercher_resident_par_matricule(conn, "A2")
+    assert resident.lieu_naissance == "Ville test"
+    assert resident.photo is None
+
 
 def test_chaine_de_sejour(conn):
     cadre = creer_cadre_minimal(conn)

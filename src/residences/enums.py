@@ -13,6 +13,7 @@ class Etat(str, Enum):
     EN_MAINTENANCE = "EN_MAINTENANCE"
     HORS_SERVICE = "HORS_SERVICE"
 
+
 class TypeCible(str, Enum):
     BATIMENT = "BATIMENT"
     STUDIO = "STUDIO"
