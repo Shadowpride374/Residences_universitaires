@@ -19,12 +19,14 @@ from residences.repositories.logement_repo import (
     lire_studio,
     lister_batiments,
     lister_chambres_batiment,
+    lister_tous_les_residents,
 )
 from residences.services.affectation import (
     chambres_disponibles,
     inscrire_et_affecter,
     terminer_sejour,
 )
+from residences.services.exportation import exporter_residents_csv
 from residences.services.importation import importer_residents
 from residences.services.paiement import date_paye_jusqu_au, enregistrer_paiement
 from residences.services.statistiques import resume_par_genre, stats_par_batiment
@@ -125,6 +127,16 @@ def ecran_inscrire_et_affecter(conn: sqlite3.Connection) -> None:
         print("Payé jusqu'au :", date_paye_jusqu_au(conn, affectation_id))
     except ErreurMetier as erreur:
         print("REFUSÉ :", erreur)
+        return
+
+    # La liste est réécrite après chaque inscription.
+    try:
+        exporter_residents_csv(
+            lister_tous_les_residents(conn), "rapports/residents.csv"
+        )
+        print("Liste mise à jour : rapports/residents.csv")
+    except OSError as erreur:
+        print("Liste non mise à jour :", erreur)
 
 
 def ecran_paiement(conn: sqlite3.Connection) -> None:

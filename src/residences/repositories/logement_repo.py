@@ -498,3 +498,9 @@ def lister_elements_hors_service(conn: sqlite3.Connection) -> list[str]:
             + str(ligne["numero_chambre"])
         )
     return resultat
+
+
+def lister_tous_les_residents(conn: sqlite3.Connection) -> list[Resident]:
+    """Liste tous les résidents."""
+    lignes = conn.execute("SELECT * FROM Resident ORDER BY nom, prenom")
+    return [Resident.from_row(ligne) for ligne in lignes]
