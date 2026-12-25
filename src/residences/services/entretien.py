@@ -1,6 +1,11 @@
-# Interventions de réparation et d'entretien.
-from residences.enums import Etat
-from residences.erreurs import DonneeInvalideError
+"""Interventions de réparation et d'entretien."""
+
+import sqlite3
+
+from residences.dates import en_date, en_texte
+from residences.enums import Etat, TypeCible
+from residences.erreurs import DonneeInvalideError, exiger_trouve
+from residences.models.entretien import Intervention
 from residences.repositories.entretien_repo import (
     cible_de_intervention,
     creer_intervention,
@@ -13,17 +18,21 @@ from residences.services.etat import changer_etat, etat_propre
 
 
 def ouvrir_intervention(
-    conn,
-    type_cible,
-    cible_id,
-    type_intervention,
-    description,
-    date_debut,
-    date_fin_prevue=None,
-):
-    """Crée l'intervention et met la cible EN_MAINTENANCE
-    (seulement si elle était en BON_ETAT). Renvoie l'id."""
-
+    conn: sqlite3.Connection,
+    type_cible: TypeCible,
+    cible_id: int,
+    type_intervention: str,
+    description: str | None,
+    date_debut: str,
+    date_fin_prevue: str | None = None,
+) -> int:
+    """Crée l'intervention, met la cible en maintenance et renvoie l'id."""
+    try:
+        date_debut = en_texte(en_date(date_debut))
+        if date_fin_prevue is not None:
+            date_fin_prevue = en_texte(en_date(date_fin_prevue))
+    except ValueError as erreur:
+        raise DonneeInvalideError("Date invalide (AAAA-MM-JJ)") from erreur
     if date_fin_prevue is not None and date_fin_prevue < date_debut:
         raise DonneeInvalideError("La fin prévue précède la date de début")
 
@@ -42,11 +51,11 @@ def ouvrir_intervention(
     return intervention_id
 
 
-def cloturer_intervention(conn, intervention_id, date_fin_reelle):
-    """Termine l'intervention. La cible repasse en BON_ETAT, SAUF :
-    - s'il reste une autre intervention ouverte sur la même cible ;
-    - ou si la cible est HORS_SERVICE."""
-    intervention = lire_intervention(conn, intervention_id)
+def cloturer_intervention(
+    conn: sqlite3.Connection, intervention_id: int, date_fin_reelle: str
+) -> None:
+    """Termine l'intervention et remet la cible en bon état si possible."""
+    intervention = exiger_trouve(lire_intervention(conn, intervention_id))
     if date_fin_reelle < intervention.date_debut:
         raise DonneeInvalideError("La date de fin précède la date de début")
     type_cible, cible_id = cible_de_intervention(intervention)
@@ -61,6 +70,8 @@ def cloturer_intervention(conn, intervention_id, date_fin_reelle):
     changer_etat(conn, type_cible, cible_id, Etat.BON_ETAT)
 
 
-def interventions_en_retard(conn, date_ref):
-    """Utilisé par le rapport hebdomadaire."""
+def interventions_en_retard(
+    conn: sqlite3.Connection, date_ref: str
+) -> list[Intervention]:
+    """Liste les interventions en retard, pour le rapport hebdomadaire."""
     return lister_interventions_en_retard(conn, date_ref)

@@ -56,7 +56,10 @@ def afficher_menu_entretien(conn):
         elif choix == 4:
             ecran_renvoi(conn)
         elif choix == 5:
-            ecran_rapport(conn)
+            try:
+                ecran_rapport(conn)
+            except OSError as erreur:
+                print("Écriture impossible :", erreur)
 
 
 def choisir_cible(conn):

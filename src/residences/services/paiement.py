@@ -33,6 +33,8 @@ def verifier_nb_mois(nb_mois, premier_paiement):
         minimum = MOIS_MIN_PREMIER_PAIEMENT
     else:
         minimum = MOIS_MIN_PAIEMENT_SUIVANT
+    if nb_mois > 120:
+        raise DonneeInvalideError("Maximum 120 mois par paiement")
     if nb_mois < minimum:
         raise PaiementInsuffisantError(
             "Minimum " + str(minimum) + " mois (vous avez demandé " + str(nb_mois) + ")"

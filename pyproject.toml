@@ -1,19 +1,21 @@
 [project]
 name = "residences"
 version = "0.1.0"
-description = "Add your description here"
+description = "Residences universitaires"
 readme = "README.md"
 authors = [
-    { name = "Amoussou O'neile Michelle", email = "kurokokagami908@gmail.com" }
+    { name = "Amoussou O'neile Michelle", email = "kurokokagami908@gmail.com" },
+{ name = "Moussa Daouda Chamsiya", email = "siya@gmail.com" },
 ]
 requires-python = ">=3.14"
 dependencies = [
     "matplotlib>=3.11.2",
-    "pandas>=3.1.2",
+"pandas>=3.1.2",
 ]
 
 [project.scripts]
 residences = "residences.main:main"
+residences-rapport = "residences.taches.rapport_hebdo:main"
 
 [build-system]
 requires = ["uv_build>=0.13.9,<0.14.0"]
@@ -22,6 +24,13 @@ build-backend = "uv_build"
 [dependency-groups]
 dev = [
     "mypy>=2.5.0",
-    "pytest>=9.2.0",
-    "ruff>=0.17.8",
+"pytest>=9.2.0",
+"ruff>=0.17.8",
 ]
+
+[tool.mypy]
+python_version = "3.14"
+
+[[tool.mypy.overrides]]
+module = ["pandas.*"]
+ignore_missing_imports = true
