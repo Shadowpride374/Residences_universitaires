@@ -10,7 +10,7 @@ def saisir_texte(invite, obligatoire=True):
         print("  -> Ce champ est obligatoire.")
 
 
-def saisir_entier(invite, minimum=1_000_000, maximum=None):
+def saisir_entier(invite, minimum=0, maximum=1_000_000):
     """Demande un nombre entier valide (entre minimum et maximum)."""
     while True:
         texte = input(invite + " : ").strip()
@@ -40,9 +40,13 @@ def saisir_date(invite, defaut=None):
         if texte == "" and defaut is not None:
             return defaut
         try:
-            return en_texte(en_date(texte))
+            jour = en_date(texte)
         except ValueError:
             print("  -> Date invalide. Exemple : 2026-12-31")
+            continue
+        if 2000 <= jour.year <= 2100:
+            return en_texte(jour)
+        print("  -> L'année doit être entre 2000 et 2100.")
 
 
 def choisir_dans_liste(invite, options):

@@ -58,6 +58,12 @@ def importer_residents(
                 with conn:
                     importer_ligne(conn, ligne)
                 importes += 1
-            except (ErreurMetier, ValueError, KeyError, TypeError) as erreur:
+            except (
+                ErreurMetier,
+                ValueError,
+                KeyError,
+                TypeError,
+                OverflowError,
+            ) as erreur:
                 rejets.append((numero, str(erreur)))
     return importes, rejets
