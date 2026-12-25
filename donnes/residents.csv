@@ -1,0 +1,6 @@
+matricule,nom,prenom,sexe,filiere,niveau,telephone,studio,chambre,date_entree,nb_mois
+TEST001,Alpha,Ali,M,Informatique,L3,00000001,1,1,2026-10-01,3
+TEST002,Beta,Binta,F,Telecoms,L2,00000002,91,1,2026-10-01,4
+TEST003,Gamma,Karim,M,Informatique,L1,00000003,2,2,2026-10-15,6
+TEST004,Delta,Awa,F,Informatique,L3,00000004,1,1,2026-10-01,3
+TEST005,Omega,Issa,M,Telecoms,L2,00000005,3,1,2026-10-01,2
