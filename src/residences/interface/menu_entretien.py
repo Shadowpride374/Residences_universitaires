@@ -1,3 +1,8 @@
+"""Menu entretien et sanctions."""
+
+import sqlite3
+from typing import Any
+
 from residences.dates import aujourdhui, en_texte
 from residences.enums import (
     CauseInspection,
@@ -6,7 +11,7 @@ from residences.enums import (
     TypeCible,
     TypeInspection,
 )
-from residences.erreurs import ErreurMetier
+from residences.erreurs import ErreurMetier, exiger_trouve
 from residences.interface.saisie import (
     choisir_dans_liste,
     saisir_date,
@@ -33,7 +38,7 @@ from residences.taches.rapport_hebdo import (
 )
 
 
-def afficher_menu_entretien(conn):
+def afficher_menu_entretien(conn: sqlite3.Connection) -> None:
     """Boucle du menu entretien et sanctions."""
     while True:
         print()
@@ -62,7 +67,7 @@ def afficher_menu_entretien(conn):
                 print("Écriture impossible :", erreur)
 
 
-def choisir_cible(conn):
+def choisir_cible(conn: sqlite3.Connection) -> tuple[TypeCible, int]:
     """On demande : bâtiment, studio ou chambre , puis on envoie (type_cible, cible_id)."""
     position = choisir_dans_liste(
         "Quelle cible ?", ["Un bâtiment", "Un studio", "Une chambre"]
@@ -96,7 +101,8 @@ def choisir_cible(conn):
     return (TypeCible.CHAMBRE, chambres[choix].id)
 
 
-def ecran_inspection(conn):
+def ecran_inspection(conn: sqlite3.Connection) -> None:
+    """Saisit une inspection."""
     print("--- Inspection ---")
     type_cible, cible_id = choisir_cible(conn)
 
@@ -160,7 +166,9 @@ def ecran_inspection(conn):
         print("REFUSÉ :", erreur)
 
 
-def choisir_residents(conn, type_cible, cible_id):
+def choisir_residents(
+    conn: sqlite3.Connection, type_cible: TypeCible, cible_id: int
+) -> list[int]:
     """Liste les résidents de la cible et laisse choisir lesquels sont
     visés (tous par défaut). Renvoie une liste d'ids."""
     ids = residents_concernes(conn, type_cible, cible_id)
@@ -169,7 +177,7 @@ def choisir_residents(conn, type_cible, cible_id):
         return []
     print("Résidents présents :")
     for resident_id in ids:
-        resident = lire_resident(conn, resident_id)
+        resident = exiger_trouve(lire_resident(conn, resident_id))
         print("  -", resident.matricule, resident.nom, resident.prenom)
     reponse = saisir_texte("Tous sont concernés ? (o/n)").lower()
     if reponse == "o":
@@ -177,14 +185,15 @@ def choisir_residents(conn, type_cible, cible_id):
 
     choisis = []
     for resident_id in ids:
-        resident = lire_resident(conn, resident_id)
+        resident = exiger_trouve(lire_resident(conn, resident_id))
         question = "Désigner " + resident.nom + " " + resident.prenom + " ? (o/n)"
         if saisir_texte(question).lower() == "o":
             choisis.append(resident_id)
     return choisis
 
 
-def afficher_bilan(bilan):
+def afficher_bilan(bilan: dict[str, Any]) -> None:
+    """Affiche le résultat d'une inspection."""
     print("Inspection enregistrée (n°" + str(bilan["inspection_id"]) + ").")
     for resident_id, renvoi_id in bilan["renvoyes"]:
         print("  Résident", resident_id, "renvoyé (renvoi n°" + str(renvoi_id) + ")")
@@ -195,13 +204,16 @@ def afficher_bilan(bilan):
             print("  Résident", resident_id, ": aucune chambre libre, remboursé")
 
 
-def ecran_intervention(conn):
+def ecran_intervention(conn: sqlite3.Connection) -> None:
+    """Ouvre une intervention."""
     print("--- Nouvelle intervention ---")
     type_cible, cible_id = choisir_cible(conn)
     type_intervention = saisir_texte("Type (plomberie, électricité, peinture...)")
     description = saisir_texte("Description", obligatoire=False)
     date_debut = saisir_date("Date de début", en_texte(aujourdhui()))
-    fin_prevue = saisir_texte("Fin prévue AAAA-MM-JJ (facultatif)", obligatoire=False)
+    fin_prevue: str | None = saisir_texte(
+        "Fin prévue AAAA-MM-JJ (facultatif)", obligatoire=False
+    )
     if fin_prevue == "":
         fin_prevue = None
     try:
@@ -220,7 +232,8 @@ def ecran_intervention(conn):
         print("REFUSÉ :", erreur)
 
 
-def ecran_cloture_intervention(conn):
+def ecran_cloture_intervention(conn: sqlite3.Connection) -> None:
+    """Clôture une intervention."""
     print("--- Clôturer une intervention ---")
     ouvertes = lister_interventions_ouvertes(conn)
     if len(ouvertes) == 0:
@@ -247,7 +260,8 @@ def ecran_cloture_intervention(conn):
         print("Refusé : ", erreur)
 
 
-def ecran_renvoi(conn):
+def ecran_renvoi(conn: sqlite3.Connection) -> None:
+    """Renvoie un résident."""
     print("--- Renvoi d'un résident ---")
     matricule = saisir_texte("Matricule du résident")
     resident = chercher_resident_par_matricule(conn, matricule)
@@ -268,7 +282,8 @@ def ecran_renvoi(conn):
         print("REFUSÉ :", erreur)
 
 
-def ecran_rapport(conn):
+def ecran_rapport(conn: sqlite3.Connection) -> None:
+    """Génère le rapport et le graphique."""
     print("--- Rapport hebdomadaire ---")
     date_ref = en_texte(aujourdhui())
     donnees = collecter_donnees_rapport(conn, date_ref)

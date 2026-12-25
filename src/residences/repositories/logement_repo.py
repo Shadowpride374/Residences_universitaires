@@ -1,5 +1,10 @@
+"""Requêtes SQL du logement."""
+
+import sqlite3
+from typing import Any
+
 from residences.config import CAPACITES_VALIDES
-from residences.erreurs import DonneeInvalideError
+from residences.erreurs import DonneeInvalideError, exiger_trouve
 from residences.models.logement import (
     Affectation,
     Batiment,
@@ -13,15 +18,15 @@ from residences.models.logement import (
 # ---------------------------------------------------------------
 # BÂTIMENTS
 # ---------------------------------------------------------------
-def creer_batiment(conn, nom, genre):
+def creer_batiment(conn: sqlite3.Connection, nom: str, genre: str) -> int:
     """Insère un bâtiment et renvoie son id."""
     curseur = conn.execute(
         "INSERT INTO Batiment (nom, genre) VALUES (?, ?)", (nom, genre)
     )
-    return curseur.lastrowid
+    return exiger_trouve(curseur.lastrowid)
 
 
-def lire_batiment(conn, batiment_id):
+def lire_batiment(conn: sqlite3.Connection, batiment_id: int) -> Batiment | None:
     """Renvoie un Batiment, ou None s'il n'existe pas."""
     ligne = conn.execute(
         "SELECT * FROM Batiment WHERE id = ?", (batiment_id,)
@@ -31,7 +36,7 @@ def lire_batiment(conn, batiment_id):
     return Batiment.from_row(ligne)
 
 
-def lister_batiments(conn):
+def lister_batiments(conn: sqlite3.Connection) -> list[Batiment]:
     """Renvoie la liste de tous les bâtiments."""
     lignes = conn.execute("SELECT * FROM Batiment ORDER BY id").fetchall()
     resultat = []
@@ -40,7 +45,9 @@ def lister_batiments(conn):
     return resultat
 
 
-def modifier_etat_batiment(conn, batiment_id, etat):
+def modifier_etat_batiment(
+    conn: sqlite3.Connection, batiment_id: int, etat: str
+) -> None:
     """Change l'état d'un bâtiment."""
     conn.execute("UPDATE Batiment SET etat = ? WHERE id = ?", (etat, batiment_id))
 
@@ -48,22 +55,23 @@ def modifier_etat_batiment(conn, batiment_id, etat):
 # ---------------------------------------------------------------
 # STUDIOS
 # ---------------------------------------------------------------
-def creer_studio(conn, batiment_id, numero):
+def creer_studio(conn: sqlite3.Connection, batiment_id: int, numero: int) -> int:
     """Insère un studio et renvoie son id."""
     curseur = conn.execute(
         "INSERT INTO Studio (batiment_id, numero) VALUES (?, ?)", (batiment_id, numero)
     )
-    return curseur.lastrowid
+    return exiger_trouve(curseur.lastrowid)
 
 
-def lire_studio(conn, studio_id):
+def lire_studio(conn: sqlite3.Connection, studio_id: int) -> Studio | None:
+    """Cherche un studio par son id."""
     ligne = conn.execute("SELECT * FROM Studio WHERE id = ?", (studio_id,)).fetchone()
     if ligne is None:
         return None
     return Studio.from_row(ligne)
 
 
-def chercher_studio_par_numero(conn, numero):
+def chercher_studio_par_numero(conn: sqlite3.Connection, numero: int) -> Studio | None:
     """Les numéros de studio sont uniques (1 à 150)."""
     ligne = conn.execute("SELECT * FROM Studio WHERE numero = ?", (numero,)).fetchone()
     if ligne is None:
@@ -71,7 +79,8 @@ def chercher_studio_par_numero(conn, numero):
     return Studio.from_row(ligne)
 
 
-def lister_studios_batiment(conn, batiment_id):
+def lister_studios_batiment(conn: sqlite3.Connection, batiment_id: int) -> list[Studio]:
+    """Liste les studios d'un bâtiment."""
     lignes = conn.execute(
         "SELECT * FROM Studio WHERE batiment_id = ? ORDER BY numero", (batiment_id,)
     ).fetchall()
@@ -81,14 +90,17 @@ def lister_studios_batiment(conn, batiment_id):
     return resultat
 
 
-def modifier_etat_studio(conn, studio_id, etat):
+def modifier_etat_studio(conn: sqlite3.Connection, studio_id: int, etat: str) -> None:
+    """Change l'état d'un studio."""
     conn.execute("UPDATE Studio SET etat = ? WHERE id = ?", (etat, studio_id))
 
 
 # ---------------------------------------------------------------
 # CHAMBRES
 # ---------------------------------------------------------------
-def creer_chambre(conn, studio_id, numero, capacite):
+def creer_chambre(
+    conn: sqlite3.Connection, studio_id: int, numero: int, capacite: int
+) -> int:
     """Insère une chambre. La capacité doit être 3 ou 4."""
     if capacite not in CAPACITES_VALIDES:
         raise DonneeInvalideError(
@@ -98,17 +110,19 @@ def creer_chambre(conn, studio_id, numero, capacite):
         "INSERT INTO Chambre (studio_id, numero, capacite) VALUES (?, ?, ?)",
         (studio_id, numero, capacite),
     )
-    return curseur.lastrowid
+    return exiger_trouve(curseur.lastrowid)
 
 
-def lire_chambre(conn, chambre_id):
+def lire_chambre(conn: sqlite3.Connection, chambre_id: int) -> Chambre | None:
+    """Cherche une chambre par son id."""
     ligne = conn.execute("SELECT * FROM Chambre WHERE id = ?", (chambre_id,)).fetchone()
     if ligne is None:
         return None
     return Chambre.from_row(ligne)
 
 
-def lister_chambres_studio(conn, studio_id):
+def lister_chambres_studio(conn: sqlite3.Connection, studio_id: int) -> list[Chambre]:
+    """Liste les chambres d'un studio."""
     lignes = conn.execute(
         "SELECT * FROM Chambre WHERE studio_id = ? ORDER BY numero", (studio_id,)
     ).fetchall()
@@ -118,7 +132,9 @@ def lister_chambres_studio(conn, studio_id):
     return resultat
 
 
-def lister_chambres_batiment(conn, batiment_id):
+def lister_chambres_batiment(
+    conn: sqlite3.Connection, batiment_id: int
+) -> list[Chambre]:
     """Toutes les chambres d'un bâtiment (jointure avec studio)."""
     lignes = conn.execute(
         "SELECT Chambre.* FROM Chambre "
@@ -133,7 +149,8 @@ def lister_chambres_batiment(conn, batiment_id):
     return resultat
 
 
-def lister_toutes_les_chambres(conn):
+def lister_toutes_les_chambres(conn: sqlite3.Connection) -> list[Chambre]:
+    """Liste toutes les chambres."""
     lignes = conn.execute("SELECT * FROM Chambre ORDER BY id").fetchall()
     resultat = []
     for ligne in lignes:
@@ -141,11 +158,14 @@ def lister_toutes_les_chambres(conn):
     return resultat
 
 
-def modifier_etat_chambre(conn, chambre_id, etat):
+def modifier_etat_chambre(conn: sqlite3.Connection, chambre_id: int, etat: str) -> None:
+    """Change l'état d'une chambre."""
     conn.execute("UPDATE Chambre SET etat = ? WHERE id = ?", (etat, chambre_id))
 
 
-def lire_batiment_de_chambre(conn, chambre_id):
+def lire_batiment_de_chambre(
+    conn: sqlite3.Connection, chambre_id: int
+) -> Batiment | None:
     """Renvoie le Batiment qui contient la chambre (via son studio)."""
     ligne = conn.execute(
         "SELECT Batiment.* FROM Batiment "
@@ -159,7 +179,7 @@ def lire_batiment_de_chambre(conn, chambre_id):
     return Batiment.from_row(ligne)
 
 
-def compter_occupants(conn, chambre_id):
+def compter_occupants(conn: sqlite3.Connection, chambre_id: int) -> int:
     """Nombre d'affectations actives (sans date de sortie) dans la chambre."""
     ligne = conn.execute(
         "SELECT COUNT(*) FROM Affectation WHERE chambre_id = ? AND date_sortie IS NULL",
@@ -182,8 +202,16 @@ COLONNES_FACULTATIVES = [
 
 
 def creer_resident(
-    conn, matricule, nom, prenom, sexe, filiere, niveau, telephone, **facultatifs
-):
+    conn: sqlite3.Connection,
+    matricule: str,
+    nom: str,
+    prenom: str,
+    sexe: str,
+    filiere: str,
+    niveau: str,
+    telephone: str,
+    **facultatifs: str,
+) -> int:
     """Insère un résident et renvoie son id"""
     if chercher_resident_par_matricule(conn, matricule) is not None:
         raise DonneeInvalideError("Matricule déjà utilisé : " + str(matricule))
@@ -208,10 +236,11 @@ def creer_resident(
         + ")"
     )
     curseur = conn.execute(requete, valeurs)
-    return curseur.lastrowid
+    return exiger_trouve(curseur.lastrowid)
 
 
-def lire_resident(conn, resident_id):
+def lire_resident(conn: sqlite3.Connection, resident_id: int) -> Resident | None:
+    """Cherche un résident par son id."""
     ligne = conn.execute(
         "SELECT * FROM Resident WHERE id = ?", (resident_id,)
     ).fetchone()
@@ -220,7 +249,10 @@ def lire_resident(conn, resident_id):
     return Resident.from_row(ligne)
 
 
-def chercher_resident_par_matricule(conn, matricule):
+def chercher_resident_par_matricule(
+    conn: sqlite3.Connection, matricule: str
+) -> Resident | None:
+    """Cherche un résident par son matricule."""
     ligne = conn.execute(
         "SELECT * FROM Resident WHERE matricule = ?", (matricule,)
     ).fetchone()
@@ -229,7 +261,8 @@ def chercher_resident_par_matricule(conn, matricule):
     return Resident.from_row(ligne)
 
 
-def lister_residents_actifs(conn):
+def lister_residents_actifs(conn: sqlite3.Connection) -> list[Resident]:
+    """Liste les résidents actifs."""
     lignes = conn.execute(
         "SELECT * FROM Resident WHERE statut = 'ACTIF' ORDER BY nom"
     ).fetchall()
@@ -239,7 +272,10 @@ def lister_residents_actifs(conn):
     return resultat
 
 
-def modifier_statut_resident(conn, resident_id, statut):
+def modifier_statut_resident(
+    conn: sqlite3.Connection, resident_id: int, statut: str
+) -> None:
+    """Change le statut d'un résident."""
     conn.execute("UPDATE Resident SET statut = ? WHERE id = ?", (statut, resident_id))
 
 
@@ -247,18 +283,25 @@ def modifier_statut_resident(conn, resident_id, statut):
 # AFFECTATIONS
 # ---------------------------------------------------------------
 def creer_affectation(
-    conn, resident_id, chambre_id, date_entree, date_sortie_prevue=None
-):
+    conn: sqlite3.Connection,
+    resident_id: int,
+    chambre_id: int,
+    date_entree: str,
+    date_sortie_prevue: str | None = None,
+) -> int:
     """Insère une affectation active (sans date de sortie)."""
     curseur = conn.execute(
         "INSERT INTO Affectation (resident_id, chambre_id, date_entree, "
         "date_sortie_prevue) VALUES (?, ?, ?, ?)",
         (resident_id, chambre_id, date_entree, date_sortie_prevue),
     )
-    return curseur.lastrowid
+    return exiger_trouve(curseur.lastrowid)
 
 
-def lire_affectation(conn, affectation_id):
+def lire_affectation(
+    conn: sqlite3.Connection, affectation_id: int
+) -> Affectation | None:
+    """Cherche une affectation par son id."""
     ligne = conn.execute(
         "SELECT * FROM Affectation WHERE id = ?", (affectation_id,)
     ).fetchone()
@@ -267,7 +310,9 @@ def lire_affectation(conn, affectation_id):
     return Affectation.from_row(ligne)
 
 
-def lire_affectation_active(conn, resident_id):
+def lire_affectation_active(
+    conn: sqlite3.Connection, resident_id: int
+) -> Affectation | None:
     """L'affectation sans date de sortie du résident, ou None."""
     ligne = conn.execute(
         "SELECT * FROM Affectation WHERE resident_id = ? AND date_sortie IS NULL",
@@ -278,7 +323,8 @@ def lire_affectation_active(conn, resident_id):
     return Affectation.from_row(ligne)
 
 
-def lister_affectations_actives(conn):
+def lister_affectations_actives(conn: sqlite3.Connection) -> list[Affectation]:
+    """Liste les séjours en cours."""
     lignes = conn.execute(
         "SELECT * FROM Affectation WHERE date_sortie IS NULL ORDER BY id"
     ).fetchall()
@@ -288,7 +334,10 @@ def lister_affectations_actives(conn):
     return resultat
 
 
-def lister_affectations_actives_chambre(conn, chambre_id):
+def lister_affectations_actives_chambre(
+    conn: sqlite3.Connection, chambre_id: int
+) -> list[Affectation]:
+    """Liste les séjours en cours d'une chambre."""
     lignes = conn.execute(
         "SELECT * FROM Affectation WHERE chambre_id = ? AND date_sortie IS NULL",
         (chambre_id,),
@@ -299,7 +348,9 @@ def lister_affectations_actives_chambre(conn, chambre_id):
     return resultat
 
 
-def terminer_affectation(conn, affectation_id, date_sortie, motif_fin):
+def terminer_affectation(
+    conn: sqlite3.Connection, affectation_id: int, date_sortie: str, motif_fin: str
+) -> None:
     """Renseigne la date de sortie ET le motif (toujours ensemble)."""
     conn.execute(
         "UPDATE Affectation SET date_sortie = ?, motif_fin = ? WHERE id = ?",
@@ -307,7 +358,9 @@ def terminer_affectation(conn, affectation_id, date_sortie, motif_fin):
     )
 
 
-def lier_affectation_suivante(conn, ancienne_id, nouvelle_id):
+def lier_affectation_suivante(
+    conn: sqlite3.Connection, ancienne_id: int, nouvelle_id: int
+) -> None:
     """Utile au relogement : l'ancienne affectation pointe vers la nouvelle."""
     conn.execute(
         "UPDATE Affectation SET affectation_suivante_id = ? WHERE id = ?",
@@ -315,7 +368,7 @@ def lier_affectation_suivante(conn, ancienne_id, nouvelle_id):
     )
 
 
-def lister_chaine_sejour(conn, affectation_id):
+def lister_chaine_sejour(conn: sqlite3.Connection, affectation_id: int) -> list[int]:
     """Renvoie les ids de toutes les affectations liées par des relogements
     de la plus ancienne à la plus récente."""
     debut = affectation_id
@@ -341,7 +394,9 @@ def lister_chaine_sejour(conn, affectation_id):
     return chaine
 
 
-def lister_affectations_finissant(conn, date_debut, date_fin):
+def lister_affectations_finissant(
+    conn: sqlite3.Connection, date_debut: str, date_fin: str
+) -> list[dict[str, Any]]:
     """Affectations actives dont la sortie prévue est entre les deux dates
     (comprises). Elle envoie une liste de dictionnaires avec le nom du résident."""
     lignes = conn.execute(
@@ -365,16 +420,24 @@ def lister_affectations_finissant(conn, date_debut, date_fin):
 # ---------------------------------------------------------------
 # PAIEMENTS
 # ---------------------------------------------------------------
-def creer_paiement(conn, affectation_id, date_paiement, nb_mois, montant):
+def creer_paiement(
+    conn: sqlite3.Connection,
+    affectation_id: int,
+    date_paiement: str,
+    nb_mois: int,
+    montant: int,
+) -> int:
+    """Enregistre un paiement."""
     curseur = conn.execute(
         "INSERT INTO Paiement (affectation_id, date_paiement, nb_mois, montant) "
         "VALUES (?, ?, ?, ?)",
         (affectation_id, date_paiement, nb_mois, montant),
     )
-    return curseur.lastrowid
+    return exiger_trouve(curseur.lastrowid)
 
 
-def lister_paiements(conn, affectation_id):
+def lister_paiements(conn: sqlite3.Connection, affectation_id: int) -> list[Paiement]:
+    """Liste les paiements d'un séjour."""
     lignes = conn.execute(
         "SELECT * FROM Paiement WHERE affectation_id = ? ORDER BY id", (affectation_id,)
     ).fetchall()
@@ -384,7 +447,7 @@ def lister_paiements(conn, affectation_id):
     return resultat
 
 
-def total_mois_payes(conn, affectation_id):
+def total_mois_payes(conn: sqlite3.Connection, affectation_id: int) -> int:
     """Somme des mois payés sur toute la chaîne de séjour."""
     total = 0
     for id_affectation in lister_chaine_sejour(conn, affectation_id):
@@ -393,7 +456,9 @@ def total_mois_payes(conn, affectation_id):
     return total
 
 
-def somme_paiements(conn, date_debut=None, date_fin=None):
+def somme_paiements(
+    conn: sqlite3.Connection, date_debut: str | None = None, date_fin: str | None = None
+) -> int:
     """Somme des paiements (entre deux dates facultatives)."""
     requete = "SELECT COALESCE(SUM(montant), 0) FROM Paiement WHERE 1 = 1"
     valeurs = []
@@ -406,7 +471,7 @@ def somme_paiements(conn, date_debut=None, date_fin=None):
     return conn.execute(requete, valeurs).fetchone()[0]
 
 
-def lister_elements_hors_service(conn):
+def lister_elements_hors_service(conn: sqlite3.Connection) -> list[str]:
     """Liste de textes : bâtiments, studios et chambres HORS_SERVICE"""
     resultat = []
     lignes = conn.execute(

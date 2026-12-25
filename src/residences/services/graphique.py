@@ -1,4 +1,7 @@
+"""Graphique d'occupation."""
+
 import os
+import sqlite3
 
 import matplotlib
 
@@ -10,7 +13,7 @@ from residences.repositories.logement_repo import lister_batiments
 from residences.services.statistiques import places_par_situation
 
 
-def donnees_graphique(conn):
+def donnees_graphique(conn: sqlite3.Connection) -> dict[str, dict[str, int]]:
     """Renvoie un dictionnaire {étiquette du bâtiment: situation en places}."""
     donnees = {}
     for batiment in lister_batiments(conn):
@@ -19,7 +22,9 @@ def donnees_graphique(conn):
     return donnees
 
 
-def dessiner_graphique_occupation(donnees, chemin_image):
+def dessiner_graphique_occupation(
+    donnees: dict[str, dict[str, int]], chemin_image: str
+) -> None:
     """Dessine les barres empilées et enregistre l'image PNG."""
     noms = list(donnees.keys())
     occupees = []
@@ -51,7 +56,7 @@ def dessiner_graphique_occupation(donnees, chemin_image):
     plt.close(figure)
 
 
-def generer_graphique(conn, chemin_image=None):
+def generer_graphique(conn: sqlite3.Connection, chemin_image: str | None = None) -> str:
     """Enchaîne les deux fonctions. Renvoie le chemin de l'image."""
     if chemin_image is None:
         os.makedirs(DOSSIER_RAPPORTS, exist_ok=True)

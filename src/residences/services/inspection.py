@@ -1,9 +1,13 @@
+"""Règles des inspections."""
 # On code les règles des inspections
+
+import sqlite3
+from typing import Any
 
 from residences.config import JOURS_ENTRE_INSPECTIONS
 from residences.dates import en_date, jours_entre
 from residences.enums import CauseInspection, Decision, Etat, TypeCible
-from residences.erreurs import DonneeInvalideError
+from residences.erreurs import DonneeInvalideError, exiger_trouve
 from residences.repositories.entretien_repo import (
     creer_inspection,
     derniere_inspection,
@@ -16,7 +20,9 @@ from residences.services.relogement import traiter_fermeture
 from residences.services.renvoi import renvoyer_resident
 
 
-def verifier_decision(decision, cause, residents_concernes):
+def verifier_decision(
+    decision: str, cause: str | None, residents_concernes: list[int] | None
+) -> None:
     """ON crontole les données"""
     if decision == Decision.GARDER_OUVERTE:
         if cause is not None:
@@ -32,7 +38,14 @@ def verifier_decision(decision, cause, residents_concernes):
         )
 
 
-def appliquer_decision(conn, type_cible, cible_id, decision, date, inspecteur):
+def appliquer_decision(
+    conn: sqlite3.Connection,
+    type_cible: TypeCible,
+    cible_id: int,
+    decision: str,
+    date: str,
+    inspecteur: str,
+) -> None:
     """GARDER_OUVERTE : rien. METTRE_EN_MAINTENANCE : on ouvre une
     intervention. FERMER : la cible devient HORS_SERVICE."""
     # on retourne rien si la cible,est gardé ouverte
@@ -55,18 +68,18 @@ def appliquer_decision(conn, type_cible, cible_id, decision, date, inspecteur):
 
 
 def enregistrer_inspection(
-    conn,
-    type_cible,
-    cible_id,
-    type_inspection,
-    date,
-    inspecteur,
-    decision,
-    cause=None,
-    residents_concernes=None,
-    observations="",
-    cause_renvoi=None,
-):
+    conn: sqlite3.Connection,
+    type_cible: TypeCible,
+    cible_id: int,
+    type_inspection: str,
+    date: str,
+    inspecteur: str,
+    decision: str,
+    cause: str | None = None,
+    residents_concernes: list[int] | None = None,
+    observations: str | None = "",
+    cause_renvoi: str | None = None,
+) -> dict[str, Any]:
     """Enregistre une inspection et applique ses conséquences.
     Renvoie dictionnaire comme bilan
 
@@ -92,15 +105,19 @@ def enregistrer_inspection(
     if residents_concernes is not None:
         lier_residents_inspection(conn, inspection_id, residents_concernes)
     # on creer le bilan
-    bilan = {"inspection_id": inspection_id, "renvoyes": [], "relogements": []}
+    bilan: dict[str, Any] = {
+        "inspection_id": inspection_id,
+        "renvoyes": [],
+        "relogements": [],
+    }
 
     if cause == CauseInspection.RESIDENTS:
         # on renvoie chaque résident désigné, PUIS on applique la décision
-        for resident_id in residents_concernes:
+        for resident_id in exiger_trouve(residents_concernes):
             renvoi_id = renvoyer_resident(
                 conn,
                 resident_id,
-                cause_renvoi,
+                exiger_trouve(cause_renvoi),
                 observations,
                 date,
                 inspecteur,
@@ -122,7 +139,9 @@ def enregistrer_inspection(
     return bilan
 
 
-def chambres_a_inspecter(conn, date_ref, jours=JOURS_ENTRE_INSPECTIONS):
+def chambres_a_inspecter(
+    conn: sqlite3.Connection, date_ref: str, jours: int = JOURS_ENTRE_INSPECTIONS
+) -> list[int]:
     """ids des chambres jamais inspectées, ou dont la dernière inspection
     date  (on regarde les inspections de la chambre)."""
     resultat = []

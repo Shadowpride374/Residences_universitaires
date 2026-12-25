@@ -1,8 +1,13 @@
+"""Classes de l'entretien."""
+
+import sqlite3
 from dataclasses import dataclass
 
 
 @dataclass
 class Inspection:
+    """Inspection d'un logement."""
+
     id: int
     batiment_id: int | None
     studio_id: int | None
@@ -15,12 +20,15 @@ class Inspection:
     observations: str | None
 
     @classmethod
-    def from_row(cls, ligne):
+    def from_row(cls, ligne: sqlite3.Row) -> Inspection:
+        """Crée l'objet à partir d'une ligne SQL."""
         return cls(**dict(ligne))
 
 
 @dataclass
 class Intervention:
+    """Travaux sur un logement."""
+
     id: int
     batiment_id: int | None
     studio_id: int | None
@@ -33,12 +41,15 @@ class Intervention:
     statut: str
 
     @classmethod
-    def from_row(cls, ligne):
+    def from_row(cls, ligne: sqlite3.Row) -> Intervention:
+        """Crée l'objet à partir d'une ligne SQL."""
         return cls(**dict(ligne))
 
 
 @dataclass
 class Renvoi:
+    """Renvoi d'un résident."""
+
     id: int
     resident_id: int
     affectation_id: int
@@ -50,12 +61,15 @@ class Renvoi:
     origine: str
 
     @classmethod
-    def from_row(cls, ligne):
+    def from_row(cls, ligne: sqlite3.Row) -> Renvoi:
+        """Crée l'objet à partir d'une ligne SQL."""
         return cls(**dict(ligne))
 
 
 @dataclass
 class Remboursement:
+    """Argent rendu à un résident."""
+
     id: int
     affectation_id: int
     montant: int
@@ -63,5 +77,6 @@ class Remboursement:
     motif: str
 
     @classmethod
-    def from_row(cls, ligne):
+    def from_row(cls, ligne: sqlite3.Row) -> Remboursement:
+        """Crée l'objet à partir d'une ligne SQL."""
         return cls(**dict(ligne))

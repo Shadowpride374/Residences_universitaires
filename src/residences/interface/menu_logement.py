@@ -1,7 +1,11 @@
+"""Menu logement et argent."""
+
 # residences/interface/menu_logement.py
+import sqlite3
+
 from residences.dates import aujourdhui, en_texte
 from residences.enums import genre_pour_sexe
-from residences.erreurs import ErreurMetier
+from residences.erreurs import ErreurMetier, exiger_trouve
 from residences.interface.saisie import (
     choisir_dans_liste,
     saisir_date,
@@ -26,7 +30,7 @@ from residences.services.paiement import date_paye_jusqu_au, enregistrer_paiemen
 from residences.services.statistiques import stats_par_batiment, stats_par_genre
 
 
-def afficher_menu_logement(conn):
+def afficher_menu_logement(conn: sqlite3.Connection) -> None:
     """Boucle du menu logement."""
     while True:
         print()
@@ -52,7 +56,8 @@ def afficher_menu_logement(conn):
             ecran_importation(conn)
 
 
-def ecran_inscrire_et_affecter(conn):
+def ecran_inscrire_et_affecter(conn: sqlite3.Connection) -> None:
+    """Inscrit un résident et lui donne une chambre."""
     print("--- Nouvelle inscription ---")
     donnees = {}
     donnees["matricule"] = saisir_texte("Matricule")
@@ -90,7 +95,7 @@ def ecran_inscrire_et_affecter(conn):
     textes = []
     for chambre in lister_chambres_batiment(conn, batiment.id):
         if chambre.id in libres:
-            studio = lire_studio(conn, chambre.studio_id)
+            studio = exiger_trouve(lire_studio(conn, chambre.studio_id))
             places = chambre.capacite - compter_occupants(conn, chambre.id)
             chambres.append(chambre)
             textes.append(
@@ -122,7 +127,8 @@ def ecran_inscrire_et_affecter(conn):
         print("REFUSÉ :", erreur)
 
 
-def ecran_paiement(conn):
+def ecran_paiement(conn: sqlite3.Connection) -> None:
+    """Enregistre un paiement."""
     print("--- Paiement ---")
     matricule = saisir_texte("Matricule du résident")
     resident = chercher_resident_par_matricule(conn, matricule)
@@ -146,7 +152,8 @@ def ecran_paiement(conn):
         print("REFUSÉ :", erreur)
 
 
-def ecran_fin_sejour(conn):
+def ecran_fin_sejour(conn: sqlite3.Connection) -> None:
+    """Termine un séjour."""
     print("--- Fin de séjour ---")
     matricule = saisir_texte("Matricule du résident")
     resident = chercher_resident_par_matricule(conn, matricule)
@@ -162,7 +169,8 @@ def ecran_fin_sejour(conn):
         print("REFUSÉ :", erreur)
 
 
-def ecran_statistiques(conn):
+def ecran_statistiques(conn: sqlite3.Connection) -> None:
+    """Affiche les statistiques."""
     print("--- Statistiques d'occupation ---")
     for bat in stats_par_batiment(conn):
         s = bat["situation"]
@@ -192,7 +200,8 @@ def ecran_statistiques(conn):
         )
 
 
-def ecran_importation(conn):
+def ecran_importation(conn: sqlite3.Connection) -> None:
+    """Importe un fichier CSV."""
     print("--- Importation CSV ---")
     chemin = saisir_texte("Chemin du fichier (ex. donnees/residents.csv)")
     try:

@@ -1,3 +1,6 @@
+"""Règles des paiements."""
+
+import sqlite3
 from datetime import timedelta
 
 from residences.config import (
@@ -7,7 +10,12 @@ from residences.config import (
     PRIX_MENSUEL,
 )
 from residences.dates import en_date, en_texte, fin_de_couverture, jours_entre
-from residences.erreurs import DonneeInvalideError, PaiementInsuffisantError
+from residences.erreurs import (
+    DonneeInvalideError,
+    PaiementInsuffisantError,
+    exiger_trouve,
+)
+from residences.models.logement import Resident
 from residences.repositories.entretien_repo import somme_remboursements
 from residences.repositories.logement_repo import (
     creer_paiement,
@@ -20,14 +28,14 @@ from residences.repositories.logement_repo import (
 )
 
 
-def calculer_montant(nb_mois):
+def calculer_montant(nb_mois: int) -> int:
     """nb_mois x prix d'un mois."""
     if nb_mois < 1:
         raise DonneeInvalideError("Il faut payer au moins 1 mois")
     return nb_mois * PRIX_MENSUEL
 
 
-def verifier_nb_mois(nb_mois, premier_paiement):
+def verifier_nb_mois(nb_mois: int, premier_paiement: bool) -> None:
     """Lève PaiementInsuffisantError si le nombre de mois est trop petit."""
     if premier_paiement:
         minimum = MOIS_MIN_PREMIER_PAIEMENT
@@ -41,7 +49,9 @@ def verifier_nb_mois(nb_mois, premier_paiement):
         )
 
 
-def enregistrer_paiement(conn, affectation_id, nb_mois, date_paiement):
+def enregistrer_paiement(
+    conn: sqlite3.Connection, affectation_id: int, nb_mois: int, date_paiement: str
+) -> int:
     """Vérifie, calcule le montant et enregistre. Renvoie l'id du paiement.
     Le paiement est un « premier paiement » si le séjour n'a encore
     aucun mois payé (on regarde toute la chaîne de relogements)."""
@@ -52,14 +62,14 @@ def enregistrer_paiement(conn, affectation_id, nb_mois, date_paiement):
     return creer_paiement(conn, affectation_id, date_paiement, nb_mois, montant)
 
 
-def date_debut_sejour(conn, affectation_id):
+def date_debut_sejour(conn: sqlite3.Connection, affectation_id: int) -> str:
     """Date d'entrée de la PREMIÈRE affectation de la chaîne (texte)."""
     chaine = lister_chaine_sejour(conn, affectation_id)
-    premiere = lire_affectation(conn, chaine[0])
+    premiere = exiger_trouve(lire_affectation(conn, chaine[0]))
     return premiere.date_entree
 
 
-def date_paye_jusqu_au(conn, affectation_id):
+def date_paye_jusqu_au(conn: sqlite3.Connection, affectation_id: int) -> str | None:
     """Dernier jour couvert par les paiements (texte), ou None si rien payé."""
     total = total_mois_payes(conn, affectation_id)
     if total == 0:
@@ -69,7 +79,7 @@ def date_paye_jusqu_au(conn, affectation_id):
     return en_texte(fin)
 
 
-def est_a_jour(conn, affectation_id, date_ref):
+def est_a_jour(conn: sqlite3.Connection, affectation_id: int, date_ref: str) -> bool:
     """True si la couverture va jusqu'à date_ref (ou plus loin)."""
     paye_jusqu_au = date_paye_jusqu_au(conn, affectation_id)
     if paye_jusqu_au is None:
@@ -77,7 +87,9 @@ def est_a_jour(conn, affectation_id, date_ref):
     return paye_jusqu_au >= date_ref
 
 
-def lister_impayes(conn, date_ref):
+def lister_impayes(
+    conn: sqlite3.Connection, date_ref: str
+) -> list[tuple[Resident, int]]:
     """Liste de (resident, jours de retard) pour les affectations actives
     dont la couverture est dépassée."""
     resultat = []
@@ -87,12 +99,14 @@ def lister_impayes(conn, date_ref):
             paye_jusqu_au = affectation.date_entree
         if paye_jusqu_au < date_ref:
             retard = jours_entre(en_date(paye_jusqu_au), en_date(date_ref))
-            resident = lire_resident(conn, affectation.resident_id)
+            resident = exiger_trouve(lire_resident(conn, affectation.resident_id))
             resultat.append((resident, retard))
     return resultat
 
 
-def lister_paiements_bientot_expires(conn, date_ref, jours=JOURS_ALERTE_PAIEMENT):
+def lister_paiements_bientot_expires(
+    conn: sqlite3.Connection, date_ref: str, jours: int = JOURS_ALERTE_PAIEMENT
+) -> list[tuple[Resident, str]]:
     """Affectations actives dont la couverture finit dans les prochains jours.
     Renvoie une liste de (resident, date de fin de couverture)."""
     limite = en_texte(en_date(date_ref) + timedelta(days=jours))
@@ -102,12 +116,14 @@ def lister_paiements_bientot_expires(conn, date_ref, jours=JOURS_ALERTE_PAIEMENT
         if paye_jusqu_au is None:
             continue
         if paye_jusqu_au >= date_ref and paye_jusqu_au <= limite:
-            resident = lire_resident(conn, affectation.resident_id)
+            resident = exiger_trouve(lire_resident(conn, affectation.resident_id))
             resultat.append((resident, paye_jusqu_au))
     return resultat
 
 
-def total_encaisse(conn, date_debut=None, date_fin=None):
+def total_encaisse(
+    conn: sqlite3.Connection, date_debut: str | None = None, date_fin: str | None = None
+) -> int:
     """Somme des paiements dans la période, moins les remboursements."""
     paye = somme_paiements(conn, date_debut, date_fin)
     rembourse = somme_remboursements(conn, date_debut, date_fin)

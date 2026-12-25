@@ -1,7 +1,11 @@
+"""Saisies au clavier."""
+
+from collections.abc import Sequence
+
 from residences.dates import en_date, en_texte
 
 
-def saisir_texte(invite, obligatoire=True):
+def saisir_texte(invite: str, obligatoire: bool = True) -> str:
     """Demande un texte. Redemande tant que c'est vide (si obligatoire)."""
     while True:
         texte = input(invite + " : ").strip()
@@ -10,7 +14,7 @@ def saisir_texte(invite, obligatoire=True):
         print("  -> Ce champ est obligatoire.")
 
 
-def saisir_entier(invite, minimum=0, maximum=1_000_000):
+def saisir_entier(invite: str, minimum: int = 0, maximum: int = 1_000_000) -> int:
     """Demande un nombre entier valide (entre minimum et maximum)."""
     while True:
         texte = input(invite + " : ").strip()
@@ -28,7 +32,7 @@ def saisir_entier(invite, minimum=0, maximum=1_000_000):
         return nombre
 
 
-def saisir_date(invite, defaut=None):
+def saisir_date(invite: str, defaut: str | None = None) -> str:
     """Demande une date AAAA-MM-JJ. Renvoie un TEXTE "AAAA-MM-JJ".
     Si l'utilisateur tape Entrée et qu'il y a une valeur par défaut,
     on renvoie la valeur par défaut."""
@@ -49,7 +53,7 @@ def saisir_date(invite, defaut=None):
         print("  -> L'année doit être entre 2000 et 2100.")
 
 
-def choisir_dans_liste(invite, options):
+def choisir_dans_liste(invite: str, options: Sequence[object]) -> int:
     """Affiche les options numérotées (1, 2, 3...) et renvoie
     la POSITION choisie dans la liste (0 pour la première)."""
     print(invite)

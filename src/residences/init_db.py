@@ -1,4 +1,7 @@
+"""Création de la base de départ."""
+
 import os
+import sqlite3
 
 from residences.config import (
     BATIMENTS_DEMO,
@@ -14,7 +17,8 @@ from residences.repositories.logement_repo import (
 )
 
 
-def generer_structure(conn):
+def generer_structure(conn: sqlite3.Connection) -> None:
+    """Crée les bâtiments, studios et chambres."""
     numero_studio = 1  # numérotation continue sur tous les bâtiments à partir de 1
     compteur_chambres = 1
     for nom, genre in BATIMENTS_DEMO:
@@ -33,7 +37,8 @@ def generer_structure(conn):
     conn.commit()
 
 
-def main():
+def main() -> None:
+    """Recrée la base de départ."""
     if os.path.exists(NOM_BASE):
         os.remove(NOM_BASE)  # on efface l'ancienne base et on ajoute la nouvelle'
     conn = get_connexion()

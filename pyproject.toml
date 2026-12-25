@@ -29,6 +29,8 @@ dev = [
 ]
 
 [tool.mypy]
+disallow_untyped_defs = true
+disallow_incomplete_defs = true
 python_version = "3.14"
 
 [[tool.mypy.overrides]]

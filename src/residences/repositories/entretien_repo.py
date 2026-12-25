@@ -1,8 +1,15 @@
+"""Requêtes SQL de l'entretien."""
+
+import sqlite3
+
 from residences.enums import TypeCible
+from residences.erreurs import exiger_trouve
 from residences.models.entretien import Inspection, Intervention, Remboursement, Renvoi
 
 
-def _colonnes_cible(type_cible, cible_id):
+def _colonnes_cible(
+    type_cible: TypeCible, cible_id: int
+) -> tuple[int | None, int | None, int | None]:
     """recupération des colonnes ciblées par les actions d'entretien"""
     if type_cible == TypeCible.BATIMENT:
         return (cible_id, None, None)
@@ -13,7 +20,7 @@ def _colonnes_cible(type_cible, cible_id):
     raise ValueError("Type de cible inconnu : " + str(type_cible))
 
 
-def _nom_colonne_cible(type_cible):
+def _nom_colonne_cible(type_cible: TypeCible) -> str:
     """recuperation des noms des colonnes ciblées"""
     if type_cible == TypeCible.BATIMENT:
         return "batiment_id"
@@ -24,13 +31,13 @@ def _nom_colonne_cible(type_cible):
     raise ValueError("Type de cible inconnu : " + str(type_cible))
 
 
-def cible_de_intervention(intervention):
+def cible_de_intervention(intervention: Intervention) -> tuple[TypeCible, int]:
     """Renvoie (type_cible, cible_id) d'une Intervention."""
     if intervention.batiment_id is not None:
         return (TypeCible.BATIMENT, intervention.batiment_id)
     if intervention.studio_id is not None:
         return (TypeCible.STUDIO, intervention.studio_id)
-    return (TypeCible.CHAMBRE, intervention.chambre_id)
+    return (TypeCible.CHAMBRE, exiger_trouve(intervention.chambre_id))
 
 
 # -----------------------------------------------------#
@@ -39,14 +46,14 @@ def cible_de_intervention(intervention):
 
 
 def creer_intervention(
-    conn,
-    type_cible,
-    cible_id,
-    type_intervention,
-    description,
-    date_debut,
-    date_fin_prevue=None,
-):
+    conn: sqlite3.Connection,
+    type_cible: TypeCible,
+    cible_id: int,
+    type_intervention: str,
+    description: str | None,
+    date_debut: str,
+    date_fin_prevue: str | None = None,
+) -> int:
     """Insert une intervention ouverte dans la base"""
     bat, stu, cha = _colonnes_cible(type_cible, cible_id)
     curseur = conn.execute(
@@ -54,10 +61,13 @@ def creer_intervention(
         "description, date_debut, date_fin_prevue) VALUES (?, ?, ?, ?, ?, ?, ?)",
         (bat, stu, cha, type_intervention, description, date_debut, date_fin_prevue),
     )
-    return curseur.lastrowid
+    return exiger_trouve(curseur.lastrowid)
 
 
-def lire_intervention(conn, intervention_id):
+def lire_intervention(
+    conn: sqlite3.Connection, intervention_id: int
+) -> Intervention | None:
+    """Cherche une intervention par son id."""
     ligne = conn.execute(
         "SELECT * FROM Intervention WHERE id = ?", (intervention_id,)
     ).fetchone()
@@ -66,7 +76,9 @@ def lire_intervention(conn, intervention_id):
     return Intervention.from_row(ligne)
 
 
-def terminer_intervention(conn, intervention_id, date_fin_reelle):
+def terminer_intervention(
+    conn: sqlite3.Connection, intervention_id: int, date_fin_reelle: str
+) -> None:
     """mettre fin à une intervention en mettant le statut à TERMINEE"""
     conn.execute(
         "UPDATE Intervention SET statut = 'TERMINEE', date_fin_reelle = ? WHERE id = ?",
@@ -74,7 +86,11 @@ def terminer_intervention(conn, intervention_id, date_fin_reelle):
     )
 
 
-def lister_interventions_ouvertes(conn, type_cible=None, cible_id=None):
+def lister_interventions_ouvertes(
+    conn: sqlite3.Connection,
+    type_cible: TypeCible | None = None,
+    cible_id: int | None = None,
+) -> list[Intervention]:
     """Toutes les interventions ouvertes, ou celles d'une seule cible."""
     if type_cible is None:
         lignes = conn.execute(
@@ -94,7 +110,9 @@ def lister_interventions_ouvertes(conn, type_cible=None, cible_id=None):
     return resultat
 
 
-def lister_interventions_en_retard(conn, date_ref):
+def lister_interventions_en_retard(
+    conn: sqlite3.Connection, date_ref: str
+) -> list[Intervention]:
     """Interventions ouvertes dont la fin prévue est avant date_ref."""
     lignes = conn.execute(
         "SELECT * FROM Intervention WHERE statut = 'OUVERTE' "
@@ -113,16 +131,16 @@ def lister_interventions_en_retard(conn, date_ref):
 
 
 def creer_inspection(
-    conn,
-    type_cible,
-    cible_id,
-    type_inspection,
-    date_inspection,
-    inspecteur,
-    decision,
-    cause,
-    observations,
-):
+    conn: sqlite3.Connection,
+    type_cible: TypeCible,
+    cible_id: int,
+    type_inspection: str,
+    date_inspection: str,
+    inspecteur: str,
+    decision: str,
+    cause: str | None,
+    observations: str | None,
+) -> int:
     """Insère l'inspection et renvoie son id."""
     bat, stu, cha = _colonnes_cible(type_cible, cible_id)
     curseur = conn.execute(
@@ -141,10 +159,12 @@ def creer_inspection(
             observations,
         ),
     )
-    return curseur.lastrowid
+    return exiger_trouve(curseur.lastrowid)
 
 
-def lier_residents_inspection(conn, inspection_id, liste_resident_ids):
+def lier_residents_inspection(
+    conn: sqlite3.Connection, inspection_id: int, liste_resident_ids: list[int]
+) -> None:
     """Remplit la table inspection_resident."""
     for resident_id in liste_resident_ids:
         conn.execute(
@@ -154,7 +174,8 @@ def lier_residents_inspection(conn, inspection_id, liste_resident_ids):
         )
 
 
-def lire_inspection(conn, inspection_id):
+def lire_inspection(conn: sqlite3.Connection, inspection_id: int) -> Inspection | None:
+    """Cherche une inspection par son id."""
     ligne = conn.execute(
         "SELECT * FROM Inspection WHERE id = ?", (inspection_id,)
     ).fetchone()
@@ -163,7 +184,9 @@ def lire_inspection(conn, inspection_id):
     return Inspection.from_row(ligne)
 
 
-def derniere_inspection(conn, type_cible, cible_id):
+def derniere_inspection(
+    conn: sqlite3.Connection, type_cible: TypeCible, cible_id: int
+) -> Inspection | None:
     """L'inspection la plus récente de la cible, ou None."""
     colonne = _nom_colonne_cible(type_cible)
     ligne = conn.execute(
@@ -182,16 +205,17 @@ def derniere_inspection(conn, type_cible, cible_id):
 
 
 def creer_renvoi(
-    conn,
-    resident_id,
-    affectation_id,
-    date_renvoi,
-    cause,
-    description,
-    decide_par,
-    origine,
-    inspection_id=None,
-):
+    conn: sqlite3.Connection,
+    resident_id: int,
+    affectation_id: int,
+    date_renvoi: str,
+    cause: str,
+    description: str | None,
+    decide_par: str,
+    origine: str,
+    inspection_id: int | None = None,
+) -> int:
+    """Enregistre un renvoi."""
     curseur = conn.execute(
         "INSERT INTO Renvoi (resident_id, affectation_id, inspection_id, "
         "date_renvoi, cause, description, decide_par, origine) "
@@ -207,10 +231,11 @@ def creer_renvoi(
             origine,
         ),
     )
-    return curseur.lastrowid
+    return exiger_trouve(curseur.lastrowid)
 
 
-def lister_renvois_resident(conn, resident_id):
+def lister_renvois_resident(conn: sqlite3.Connection, resident_id: int) -> list[Renvoi]:
+    """Liste les renvois d'un résident."""
     lignes = conn.execute(
         "SELECT * FROM Renvoi WHERE resident_id = ? ORDER BY id", (resident_id,)
     ).fetchall()
@@ -228,16 +253,26 @@ def lister_renvois_resident(conn, resident_id):
 # -----------------------------------------------------------------------------------
 
 
-def creer_remboursement(conn, affectation_id, montant, date_remboursement, motif):
+def creer_remboursement(
+    conn: sqlite3.Connection,
+    affectation_id: int,
+    montant: int,
+    date_remboursement: str,
+    motif: str,
+) -> int:
+    """Enregistre un remboursement."""
     curseur = conn.execute(
         "INSERT INTO Remboursement (affectation_id, montant, "
         "date_remboursement, motif) VALUES (?, ?, ?, ?)",
         (affectation_id, montant, date_remboursement, motif),
     )
-    return curseur.lastrowid
+    return exiger_trouve(curseur.lastrowid)
 
 
-def lister_remboursements(conn, affectation_id):
+def lister_remboursements(
+    conn: sqlite3.Connection, affectation_id: int
+) -> list[Remboursement]:
+    """Liste les remboursements d'un séjour."""
     lignes = conn.execute(
         "SELECT * FROM Remboursement WHERE affectation_id = ? ORDER BY id",
         (affectation_id,),
@@ -248,7 +283,9 @@ def lister_remboursements(conn, affectation_id):
     return resultat
 
 
-def somme_remboursements(conn, date_debut=None, date_fin=None):
+def somme_remboursements(
+    conn: sqlite3.Connection, date_debut: str | None = None, date_fin: str | None = None
+) -> int:
     """Somme des remboursements (entre deux dates facultatives)."""
     requete = "SELECT COALESCE(SUM(montant), 0) FROM Remboursement WHERE 1 = 1"
     valeurs = []

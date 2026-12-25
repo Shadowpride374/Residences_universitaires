@@ -1,3 +1,6 @@
+"""Erreurs de l'application."""
+
+
 class ErreurMetier(Exception):
     """Classe mere de toutes les erreurs de regles de gestion."""
 

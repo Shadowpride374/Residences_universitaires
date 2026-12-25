@@ -1,3 +1,5 @@
+"""Réglages de l'application."""
+
 from pathlib import Path
 
 # --- Fichiers et dossiers ---

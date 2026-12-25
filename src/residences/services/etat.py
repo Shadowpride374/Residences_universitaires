@@ -1,4 +1,9 @@
+"""État des bâtiments, studios et chambres."""
+
+import sqlite3
+
 from residences.enums import Etat, TypeCible
+from residences.erreurs import exiger_trouve
 from residences.repositories.logement_repo import (
     lire_batiment,
     lire_chambre,
@@ -11,22 +16,22 @@ from residences.repositories.logement_repo import (
 )
 
 
-def etat_propre(conn, type_cible, cible_id):
+def etat_propre(conn: sqlite3.Connection, type_cible: TypeCible, cible_id: int) -> str:
     """L'état stocké sur la cible elle-même"""
     if type_cible == TypeCible.BATIMENT:
-        return lire_batiment(conn, cible_id).etat
+        return exiger_trouve(lire_batiment(conn, cible_id)).etat
     if type_cible == TypeCible.STUDIO:
-        return lire_studio(conn, cible_id).etat
+        return exiger_trouve(lire_studio(conn, cible_id)).etat
     if type_cible == TypeCible.CHAMBRE:
-        return lire_chambre(conn, cible_id).etat
+        return exiger_trouve(lire_chambre(conn, cible_id)).etat
     raise ValueError("Type de cible inconnu : " + str(type_cible))
 
 
-def etat_effectif_chambre(conn, chambre_id):
+def etat_effectif_chambre(conn: sqlite3.Connection, chambre_id: int) -> Etat:
     """Le pire des trois états : chambre, son studio, son bâtiment."""
-    chambre = lire_chambre(conn, chambre_id)
-    studio = lire_studio(conn, chambre.studio_id)
-    batiment = lire_batiment(conn, studio.batiment_id)
+    chambre = exiger_trouve(lire_chambre(conn, chambre_id))
+    studio = exiger_trouve(lire_studio(conn, chambre.studio_id))
+    batiment = exiger_trouve(lire_batiment(conn, studio.batiment_id))
     les_trois = [chambre.etat, studio.etat, batiment.etat]
 
     if Etat.HORS_SERVICE in les_trois:
@@ -36,12 +41,14 @@ def etat_effectif_chambre(conn, chambre_id):
     return Etat.BON_ETAT
 
 
-def chambre_est_utilisable(conn, chambre_id):
+def chambre_est_utilisable(conn: sqlite3.Connection, chambre_id: int) -> bool:
     """True seulement si l'état effectif est BON_ETAT."""
     return etat_effectif_chambre(conn, chambre_id) == Etat.BON_ETAT
 
 
-def chambres_de_cible(conn, type_cible, cible_id):
+def chambres_de_cible(
+    conn: sqlite3.Connection, type_cible: TypeCible, cible_id: int
+) -> list[int]:
     """Liste des ids de chambres concernées par la cible :
     une chambre, les 2 d'un studio, ou toutes celles d'un bâtiment."""
     if type_cible == TypeCible.CHAMBRE:
@@ -56,7 +63,9 @@ def chambres_de_cible(conn, type_cible, cible_id):
     return ids
 
 
-def changer_etat(conn, type_cible, cible_id, nouvel_etat):
+def changer_etat(
+    conn: sqlite3.Connection, type_cible: TypeCible, cible_id: int, nouvel_etat: str
+) -> None:
     """Change l'état de la cible (appelle le bon modifier_etat_*)."""
     if type_cible == TypeCible.BATIMENT:
         modifier_etat_batiment(conn, cible_id, nouvel_etat)

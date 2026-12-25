@@ -1,9 +1,13 @@
+"""Statistiques d'occupation."""
+
 # residences/services/statistiques.py
 import sqlite3
+from typing import Any
 
 import pandas as pd
 
 from residences.enums import Etat, Genre
+from residences.erreurs import exiger_trouve
 from residences.repositories.logement_repo import (
     compter_occupants,
     lire_batiment_de_chambre,
@@ -14,7 +18,9 @@ from residences.repositories.logement_repo import (
 from residences.services.etat import etat_effectif_chambre
 
 
-def places_par_situation(conn, batiment_id=None, genre=None):
+def places_par_situation(
+    conn: sqlite3.Connection, batiment_id: int | None = None, genre: str | None = None
+) -> dict[str, int]:
     """Renvoie un dictionnaire de places :
     libres, occupees, maintenance, hors_service, total.
     On peut limiter à un bâtiment et/ou à un genre."""
@@ -24,7 +30,7 @@ def places_par_situation(conn, batiment_id=None, genre=None):
     hors_service = 0
 
     for chambre in lister_toutes_les_chambres(conn):
-        batiment = lire_batiment_de_chambre(conn, chambre.id)
+        batiment = exiger_trouve(lire_batiment_de_chambre(conn, chambre.id))
         if batiment_id is not None and batiment.id != batiment_id:
             continue
         if genre is not None and batiment.genre != genre:
@@ -50,7 +56,9 @@ def places_par_situation(conn, batiment_id=None, genre=None):
     }
 
 
-def taux_occupation(conn, batiment_id=None, genre=None):
+def taux_occupation(
+    conn: sqlite3.Connection, batiment_id: int | None = None, genre: str | None = None
+) -> float:
     """Pourcentage : places occupées / TOUTES les places (0 à 100)."""
     situation = places_par_situation(conn, batiment_id, genre)
     if situation["total"] == 0:
@@ -58,7 +66,9 @@ def taux_occupation(conn, batiment_id=None, genre=None):
     return round(100 * situation["occupees"] / situation["total"], 1)
 
 
-def taux_occupation_utilisables(conn, batiment_id=None, genre=None):
+def taux_occupation_utilisables(
+    conn: sqlite3.Connection, batiment_id: int | None = None, genre: str | None = None
+) -> float:
     """Pourcentage : occupées / (libres + occupées), sans les places
     indisponibles (maintenance et hors service)."""
     situation = places_par_situation(conn, batiment_id, genre)
@@ -68,7 +78,7 @@ def taux_occupation_utilisables(conn, batiment_id=None, genre=None):
     return round(100 * situation["occupees"] / utilisables, 1)
 
 
-def stats_par_batiment(conn):
+def stats_par_batiment(conn: sqlite3.Connection) -> list[dict[str, Any]]:
     """Liste de dictionnaires : nom, genre, situation, taux."""
     resultat = []
     for batiment in lister_batiments(conn):
@@ -83,7 +93,7 @@ def stats_par_batiment(conn):
     return resultat
 
 
-def stats_par_genre(conn):
+def stats_par_genre(conn: sqlite3.Connection) -> dict[str, dict[str, Any]]:
     """Mêmes chiffres, regroupés : un dictionnaire par genre."""
     resultat = {}
     for genre in (Genre.GARCONS, Genre.FILLES):
@@ -94,7 +104,8 @@ def stats_par_genre(conn):
     return resultat
 
 
-def nombre_residents_actifs(conn):
+def nombre_residents_actifs(conn: sqlite3.Connection) -> int:
+    """Compte les résidents actifs."""
     return len(lister_residents_actifs(conn))
 
 
