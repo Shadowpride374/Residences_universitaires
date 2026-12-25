@@ -1,6 +1,9 @@
 # Résidences universitaires
 
-Sujet 4. Membres : Amoussou O'neile Michelle et Moussa Daouda Chamsiya.
+Sujet 4 : Residences Universitaires
+Membres : 
+Amoussou O'neile Michelle 
+Moussa Daouda Chamsiya.
 
 ## Le service géré
 
