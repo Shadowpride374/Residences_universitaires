@@ -1,22 +1,36 @@
 from residences.dates import aujourdhui, en_texte
 from residences.enums import (
-    TypeCible, TypeInspection, Decision, CauseInspection, CauseRenvoi)
+    TypeCible,
+    TypeInspection,
+    Decision,
+    CauseInspection,
+    CauseRenvoi,
+)
 from residences.erreurs import ErreurMetier
 from residences.interface.saisie import (
-    saisir_texte, saisir_entier, saisir_date, choisir_dans_liste)
+    saisir_texte,
+    saisir_entier,
+    saisir_date,
+    choisir_dans_liste,
+)
 from residences.repositories.logement_repo import (
-    lister_batiments, chercher_studio_par_numero, lister_chambres_studio,
-    chercher_resident_par_matricule, lire_resident)
-from residences.repositories.entretien_repo import (
-    lister_interventions_ouvertes)
-from residences.services.entretien import (
-    ouvrir_intervention, cloturer_intervention)
+    lister_batiments,
+    chercher_studio_par_numero,
+    lister_chambres_studio,
+    chercher_resident_par_matricule,
+    lire_resident,
+)
+from residences.repositories.entretien_repo import lister_interventions_ouvertes
+from residences.services.entretien import ouvrir_intervention, cloturer_intervention
 from residences.services.graphique import generer_graphique
 from residences.services.inspection import enregistrer_inspection
 from residences.services.relogement import residents_concernes
 from residences.services.renvoi import renvoyer_resident
 from residences.taches.rapport_hebdo import (
-    collecter_donnees_rapport, generer_rapport_texte, sauvegarder_rapport)
+    collecter_donnees_rapport,
+    generer_rapport_texte,
+    sauvegarder_rapport,
+)
 
 
 def afficher_menu_entretien(conn):
@@ -48,7 +62,8 @@ def afficher_menu_entretien(conn):
 def choisir_cible(conn):
     """On demande : bâtiment, studio ou chambre , puis on envoie (type_cible, cible_id)."""
     position = choisir_dans_liste(
-         ["Un bâtiment", "Un studio", "Une chambre"])
+        "Quelle cible ?", ["Un bâtiment", "Un studio", "Une chambre"]
+    )
 
     if position == 0:
         batiments = lister_batiments(conn)
@@ -57,7 +72,6 @@ def choisir_cible(conn):
             noms.append("Bâtiment " + batiment.nom + " (" + batiment.genre + ")")
         choix = choisir_dans_liste("Quel bâtiment ?", noms)
         return (TypeCible.BATIMENT, batiments[choix].id)
-
 
     while True:
         numero = saisir_entier("Numéro du studio", 1)
@@ -72,8 +86,9 @@ def choisir_cible(conn):
     chambres = lister_chambres_studio(conn, studio.id)
     noms = []
     for chambre in chambres:
-        noms.append("Chambre " + str(chambre.numero) + " ("
-                    + str(chambre.capacite) + " places)")
+        noms.append(
+            "Chambre " + str(chambre.numero) + " (" + str(chambre.capacite) + " places)"
+        )
     choix = choisir_dans_liste("Quelle chambre ?", noms)
     return (TypeCible.CHAMBRE, chambres[choix].id)
 
@@ -82,16 +97,23 @@ def ecran_inspection(conn):
     print("--- Inspection ---")
     type_cible, cible_id = choisir_cible(conn)
 
-    types = [TypeInspection.ROUTINE, TypeInspection.ENTREE_SORTIE,
-             TypeInspection.SECURITE, TypeInspection.SUIVI]
+    types = [
+        TypeInspection.ROUTINE,
+        TypeInspection.ENTREE_SORTIE,
+        TypeInspection.SECURITE,
+        TypeInspection.SUIVI,
+    ]
     position = choisir_dans_liste("Type d'inspection", [t.value for t in types])
     type_inspection = types[position]
 
     inspecteur = saisir_texte("Nom de l'inspecteur")
     date = saisir_date("Date de l'inspection", en_texte(aujourdhui()))
 
-    decisions = [Decision.GARDER_OUVERTE, Decision.METTRE_EN_MAINTENANCE,
-                 Decision.FERMER]
+    decisions = [
+        Decision.GARDER_OUVERTE,
+        Decision.METTRE_EN_MAINTENANCE,
+        Decision.FERMER,
+    ]
     position = choisir_dans_liste("Décision", [d.value for d in decisions])
     decision = decisions[position]
 
@@ -118,8 +140,18 @@ def ecran_inspection(conn):
     try:
         with conn:
             bilan = enregistrer_inspection(
-                conn, type_cible, cible_id, type_inspection, date, inspecteur,
-                decision, cause, residents_choisis, observations, cause_renvoi)
+                conn,
+                type_cible,
+                cible_id,
+                type_inspection,
+                date,
+                inspecteur,
+                decision,
+                cause,
+                residents_choisis,
+                observations,
+                cause_renvoi,
+            )
         afficher_bilan(bilan)
     except ErreurMetier as erreur:
         print("REFUSÉ :", erreur)
@@ -143,8 +175,7 @@ def choisir_residents(conn, type_cible, cible_id):
     choisis = []
     for resident_id in ids:
         resident = lire_resident(conn, resident_id)
-        question = ("Désigner " + resident.nom + " " + resident.prenom
-                    + " ? (o/n)")
+        question = "Désigner " + resident.nom + " " + resident.prenom + " ? (o/n)"
         if saisir_texte(question).lower() == "o":
             choisis.append(resident_id)
     return choisis
@@ -173,8 +204,14 @@ def ecran_intervention(conn):
     try:
         with conn:
             interv_id = ouvrir_intervention(
-                conn, type_cible, cible_id, type_intervention, description,
-                date_debut, fin_prevue)
+                conn,
+                type_cible,
+                cible_id,
+                type_intervention,
+                description,
+                date_debut,
+                fin_prevue,
+            )
         print("Intervention n°" + str(interv_id) + " ouverte.")
     except ErreurMetier as erreur:
         print("REFUSÉ :", erreur)
@@ -188,13 +225,23 @@ def ecran_cloture_intervention(conn):
         return
     textes = []
     for interv in ouvertes:
-        textes.append("n°" + str(interv.id) + " " + interv.type + " (début "
-                      + interv.date_debut + ")")
+        textes.append(
+            "n°"
+            + str(interv.id)
+            + " "
+            + interv.type
+            + " (début "
+            + interv.date_debut
+            + ")"
+        )
     position = choisir_dans_liste("Quelle intervention ?", textes)
     date_fin = saisir_date("Date de fin réelle", en_texte(aujourdhui()))
-    with conn:
-        cloturer_intervention(conn, ouvertes[position].id, date_fin)
-    print("Intervention clôturée.")
+    try:
+        with conn:
+            cloturer_intervention(conn, ouvertes[position].id, date_fin)
+            print("Intervention clôturée.")
+    except ErreurMetier as erreur:
+        print("Refusé : ", erreur)
 
 
 def ecran_renvoi(conn):
@@ -212,8 +259,7 @@ def ecran_renvoi(conn):
     date = saisir_date("Date du renvoi", en_texte(aujourdhui()))
     try:
         with conn:
-            renvoyer_resident(conn, resident.id, cause, description, date,
-                              decide_par)
+            renvoyer_resident(conn, resident.id, cause, description, date, decide_par)
         print("Résident renvoyé. Aucun remboursement.")
     except ErreurMetier as erreur:
         print("REFUSÉ :", erreur)
